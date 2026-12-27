@@ -1,0 +1,364 @@
+{
+ "applyable": true,
+ "complete": true,
+ "configuration": {
+  "provider_config": {
+   "aws": {
+    "expressions": {
+     "access_key": {
+      "constant_value": "mock"
+     },
+     "region": {
+      "constant_value": "eu-central-1"
+     },
+     "secret_key": {
+      "constant_value": "mock"
+     },
+     "skip_credentials_validation": {
+      "constant_value": true
+     },
+     "skip_metadata_api_check": {
+      "constant_value": true
+     },
+     "skip_requesting_account_id": {
+      "constant_value": true
+     }
+    },
+    "full_name": "registry.terraform.io/hashicorp/aws",
+    "name": "aws",
+    "version_constraint": "6.75.0"
+   }
+  },
+  "root_module": {
+   "resources": [
+    {
+     "address": "aws_ebs_volume.tagged",
+     "expressions": {
+      "availability_zone": {
+       "constant_value": "eu-central-1a"
+      },
+      "size": {
+       "constant_value": 50
+      },
+      "tags": {
+       "constant_value": {
+        "CostCenter": "shop"
+       }
+      },
+      "type": {
+       "constant_value": "gp3"
+      }
+     },
+     "mode": "managed",
+     "name": "tagged",
+     "provider_config_key": "aws",
+     "schema_version": 0,
+     "type": "aws_ebs_volume"
+    },
+    {
+     "address": "aws_ebs_volume.untagged",
+     "expressions": {
+      "availability_zone": {
+       "constant_value": "eu-central-1a"
+      },
+      "size": {
+       "constant_value": 100
+      },
+      "type": {
+       "constant_value": "gp3"
+      }
+     },
+     "mode": "managed",
+     "name": "untagged",
+     "provider_config_key": "aws",
+     "schema_version": 0,
+     "type": "aws_ebs_volume"
+    },
+    {
+     "address": "aws_ebs_volume.wrong_tag",
+     "expressions": {
+      "availability_zone": {
+       "constant_value": "eu-central-1a"
+      },
+      "size": {
+       "constant_value": 50
+      },
+      "tags": {
+       "constant_value": {
+        "CostCenter": "",
+        "Name": "archive"
+       }
+      },
+      "type": {
+       "constant_value": "gp3"
+      }
+     },
+     "mode": "managed",
+     "name": "wrong_tag",
+     "provider_config_key": "aws",
+     "schema_version": 0,
+     "type": "aws_ebs_volume"
+    }
+   ]
+  }
+ },
+ "errored": false,
+ "format_version": "1.2",
+ "planfare_example": {
+  "digest": "decd16e0b2738cb7",
+  "name": "PF008/bad"
+ },
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "aws_ebs_volume.tagged",
+     "identity": {
+      "account_id": null,
+      "id": null,
+      "region": null
+     },
+     "identity_schema_version": 0,
+     "mode": "managed",
+     "name": "tagged",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "sensitive_values": {
+      "tags": {},
+      "tags_all": {}
+     },
+     "type": "aws_ebs_volume",
+     "values": {
+      "availability_zone": "eu-central-1a",
+      "final_snapshot": false,
+      "multi_attach_enabled": null,
+      "outpost_arn": null,
+      "region": "eu-central-1",
+      "size": 50,
+      "tags": {
+       "CostCenter": "shop"
+      },
+      "tags_all": {
+       "CostCenter": "shop"
+      },
+      "timeouts": null,
+      "type": "gp3",
+      "volume_initialization_rate": null
+     }
+    },
+    {
+     "address": "aws_ebs_volume.untagged",
+     "identity": {
+      "account_id": null,
+      "id": null,
+      "region": null
+     },
+     "identity_schema_version": 0,
+     "mode": "managed",
+     "name": "untagged",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "sensitive_values": {
+      "tags_all": {}
+     },
+     "type": "aws_ebs_volume",
+     "values": {
+      "availability_zone": "eu-central-1a",
+      "final_snapshot": false,
+      "multi_attach_enabled": null,
+      "outpost_arn": null,
+      "region": "eu-central-1",
+      "size": 100,
+      "tags": null,
+      "timeouts": null,
+      "type": "gp3",
+      "volume_initialization_rate": null
+     }
+    },
+    {
+     "address": "aws_ebs_volume.wrong_tag",
+     "identity": {
+      "account_id": null,
+      "id": null,
+      "region": null
+     },
+     "identity_schema_version": 0,
+     "mode": "managed",
+     "name": "wrong_tag",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "sensitive_values": {
+      "tags": {},
+      "tags_all": {}
+     },
+     "type": "aws_ebs_volume",
+     "values": {
+      "availability_zone": "eu-central-1a",
+      "final_snapshot": false,
+      "multi_attach_enabled": null,
+      "outpost_arn": null,
+      "region": "eu-central-1",
+      "size": 50,
+      "tags": {
+       "CostCenter": "",
+       "Name": "archive"
+      },
+      "timeouts": null,
+      "type": "gp3",
+      "volume_initialization_rate": null
+     }
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "aws_ebs_volume.tagged",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "availability_zone": "eu-central-1a",
+     "final_snapshot": false,
+     "multi_attach_enabled": null,
+     "outpost_arn": null,
+     "region": "eu-central-1",
+     "size": 50,
+     "tags": {
+      "CostCenter": "shop"
+     },
+     "tags_all": {
+      "CostCenter": "shop"
+     },
+     "timeouts": null,
+     "type": "gp3",
+     "volume_initialization_rate": null
+    },
+    "after_identity": {
+     "account_id": null,
+     "id": null,
+     "region": null
+    },
+    "after_sensitive": {
+     "tags": {},
+     "tags_all": {}
+    },
+    "after_unknown": {
+     "arn": true,
+     "create_time": true,
+     "encrypted": true,
+     "id": true,
+     "iops": true,
+     "kms_key_id": true,
+     "snapshot_id": true,
+     "tags": {},
+     "tags_all": {},
+     "throughput": true
+    },
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "tagged",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_ebs_volume"
+  },
+  {
+   "address": "aws_ebs_volume.untagged",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "availability_zone": "eu-central-1a",
+     "final_snapshot": false,
+     "multi_attach_enabled": null,
+     "outpost_arn": null,
+     "region": "eu-central-1",
+     "size": 100,
+     "tags": null,
+     "timeouts": null,
+     "type": "gp3",
+     "volume_initialization_rate": null
+    },
+    "after_identity": {
+     "account_id": null,
+     "id": null,
+     "region": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {
+     "arn": true,
+     "create_time": true,
+     "encrypted": true,
+     "id": true,
+     "iops": true,
+     "kms_key_id": true,
+     "snapshot_id": true,
+     "tags_all": true,
+     "throughput": true
+    },
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "untagged",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_ebs_volume"
+  },
+  {
+   "address": "aws_ebs_volume.wrong_tag",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "availability_zone": "eu-central-1a",
+     "final_snapshot": false,
+     "multi_attach_enabled": null,
+     "outpost_arn": null,
+     "region": "eu-central-1",
+     "size": 50,
+     "tags": {
+      "CostCenter": "",
+      "Name": "archive"
+     },
+     "timeouts": null,
+     "type": "gp3",
+     "volume_initialization_rate": null
+    },
+    "after_identity": {
+     "account_id": null,
+     "id": null,
+     "region": null
+    },
+    "after_sensitive": {
+     "tags": {},
+     "tags_all": {}
+    },
+    "after_unknown": {
+     "arn": true,
+     "create_time": true,
+     "encrypted": true,
+     "id": true,
+     "iops": true,
+     "kms_key_id": true,
+     "snapshot_id": true,
+     "tags": {},
+     "tags_all": true,
+     "throughput": true
+    },
+    "before": null,
+    "before_sensitive": false
+   },
+   "mode": "managed",
+   "name": "wrong_tag",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_ebs_volume"
+  }
+ ],
+ "terraform_version": "1.17.2"
+}

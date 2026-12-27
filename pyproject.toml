@@ -36,3 +36,4 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["SIM905"] # a long list of names is easier to read as words than as 46 quoted strings

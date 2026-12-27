@@ -23,6 +23,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
 PLANS = ROOT / "tests" / "plans"
 WORK = ROOT / "work" / "plans"
+WORKERS = 3
 PROVIDER = "registry.terraform.io/hashicorp/aws"
 
 
@@ -86,11 +88,26 @@ def start_provider(env: dict[str, str]) -> tuple[subprocess.Popen[bytes], str]:
     base = WORK / "provider"
     base.mkdir(parents=True, exist_ok=True)
     shutil.copy(EXAMPLES / "provider.tf", base)
-    terraform(base, env, "init", "-input=false", "-no-color")
-    binary = next((base / ".terraform" / "providers" / PROVIDER).glob("*/*/terraform-provider-aws*"))
+    version = re.search(r'version = "([\d.]+)"', (base / "provider.tf").read_text(encoding="utf-8"))
+    assert version
+    installed = base / ".terraform" / "providers" / PROVIDER / version[1]
+    if not installed.is_dir():  # about 800 MB, so it is kept in work/
+        terraform(base, env, "init", "-input=false", "-no-color")
+    binary = next(installed.glob("*/terraform-provider-aws*"))
     log = WORK / "provider.log"
+    # In debug mode the provider writes 90 MB of trace lines unless every logger is switched off.
+    loggers = (
+        "SDK",
+        "SDK_FRAMEWORK",
+        "SDK_MUX",
+        "SDK_PROTO",
+        "SDK_HELPER_SCHEMA",
+        "PROVIDER",
+        "PROVIDER_AWS",
+    )
+    quiet = env | {"TF_LOG": "OFF"} | {f"TF_LOG_{name}": "OFF" for name in loggers}
     process = subprocess.Popen(
-        [str(binary), "-debug"], env=env, stdout=log.open("wb"), stderr=subprocess.STDOUT
+        [str(binary), "-debug"], env=quiet, stdout=log.open("wb"), stderr=log.open("ab")
     )
     for _ in range(120):
         match = re.search(
@@ -103,12 +120,15 @@ def start_provider(env: dict[str, str]) -> tuple[subprocess.Popen[bytes], str]:
     raise SystemExit("the provider did not start, see work/plans/provider.log")
 
 
+def has_own_provider(source: Path) -> bool:
+    return any('provider "aws"' in f.read_text(encoding="utf-8") for f in source.glob("*.tf"))
+
+
 def copy_example(source: Path, folder: Path) -> None:
     for old in folder.glob("*.tf"):
         old.unlink()
     folder.mkdir(parents=True, exist_ok=True)
-    text = "".join(f.read_text(encoding="utf-8") for f in source.glob("*.tf"))
-    if 'provider "aws"' not in text:
+    if not has_own_provider(source):
         shutil.copy(EXAMPLES / "provider.tf", folder)
     for file in source.glob("*.tf"):
         shutil.copy(file, folder)
@@ -116,19 +136,27 @@ def copy_example(source: Path, folder: Path) -> None:
 
 def make(name: str, source: Path, env: dict[str, str]) -> dict[str, Any]:
     folder = WORK / name.replace("/", "-")
-    for state in folder.glob("terraform.tfstate*"):
-        state.unlink()
-    existing = (source / "before").is_dir()
-    copy_example(source / "before" if existing else source, folder)
-    if existing or "module " in (folder / "main.tf").read_text(encoding="utf-8"):
-        terraform(folder, env, "init", "-input=false", "-no-color")
-    if existing:
-        terraform(folder, env, "apply", "-auto-approve", "-input=false", "-no-color")
+    if (source / "before").is_dir():
+        # Applying takes up to 100 seconds, because the provider waits between its status checks.
+        # The state is kept, and used again until the files in before/ change.
+        marker = folder / "applied"
+        if not marker.exists() or marker.read_text() != digest(source / "before"):
+            shutil.rmtree(folder, ignore_errors=True)
+            copy_example(source / "before", folder)
+            terraform(folder, env, "init", "-input=false", "-no-color")
+            terraform(folder, env, "apply", "-auto-approve", "-input=false", "-no-color")
+            marker.write_text(digest(source / "before"))
         copy_example(source / "after", folder)
-    terraform(folder, env, "plan", "-input=false", "-no-color", "-out=plan.tfplan")
+    else:
+        copy_example(source, folder)
+        if "module " in (folder / "main.tf").read_text(encoding="utf-8"):
+            terraform(folder, env, "init", "-input=false", "-no-color")
+    # Without a refresh the plan compares the files with the state only.
+    terraform(folder, env, "plan", "-refresh=false", "-input=false", "-no-color", "-out=plan.tfplan")
     plan: dict[str, Any] = json.loads(terraform(folder, env, "show", "-json", "plan.tfplan"))
-    # These two change on every run and say nothing about the infrastructure.
+    # The time and the order of this list change on every run and say nothing about the infrastructure.
     plan.pop("timestamp", None)
+    plan.pop("relevant_attributes", None)
     plan["planfare_example"] = {"name": name, "digest": digest(source)}
     return plan
 
@@ -167,9 +195,18 @@ def main() -> int:
         provider, attach = start_provider(env)
         env["TF_REATTACH_PROVIDERS"] = attach
         try:
-            for name, source in chosen.items():
+
+            def timed(item: tuple[str, Path]) -> tuple[str, dict[str, Any], float]:
                 begin = time.monotonic()
-                plan = make(name, source, env)
+                return item[0], make(*item, env), time.monotonic() - begin
+
+            # The provider keeps one configuration at a time. Examples that share provider.tf can run side by
+            # side, an example with its own provider block has to run alone.
+            alone = {n: s for n, s in chosen.items() if has_own_provider(s)}
+            with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+                results = [*pool.map(timed, [item for item in chosen.items() if item[0] not in alone])]
+            results += [timed(item) for item in alone.items()]
+            for name, plan, seconds in results:
                 if args.check:
                     stored = json.loads(plan_file(name).read_text(encoding="utf-8"))
                     if comparable(stored) != comparable(plan):
@@ -178,7 +215,7 @@ def main() -> int:
                     text = json.dumps(plan, indent=1, sort_keys=True) + "\n"
                     plan_file(name).write_text(text, encoding="utf-8", newline="\n")
                 changes = len(plan.get("resource_changes", []))
-                print(f"{name}: {changes} resources, {time.monotonic() - begin:.1f} s", flush=True)
+                print(f"{name}: {changes} resources, {seconds:.1f} s")
         finally:
             provider.kill()
     finally:
