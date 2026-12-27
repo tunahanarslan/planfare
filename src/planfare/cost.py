@@ -228,7 +228,7 @@ class Calculator:
             raise NoPrice("only shared tenancy is in the price table")
         if resource.get("instance_market_options"):
             raise NoPrice("spot prices change all the time and are not in the price table")
-        self._hours(resource, cost, f"ec2.linux.{kind}.hour", f"{kind} hours, Linux")
+        self._hours(resource, cost, f"ec2.linux.{kind}.hour", f"{kind} Linux hours")
         disks = resource.get("root_block_device", [])
         root = disks[0] if disks else {}
         if root.get("volume_size") and root.get("volume_type"):
@@ -274,7 +274,7 @@ class Calculator:
         if engine not in ("postgres", "mysql"):
             raise NoPrice(f"the database engine {engine} is not in the price table")
         zones = "multi_az" if resource.get("multi_az") is True else "single_az"
-        label = f"{kind} hours, {engine}, {'two zones' if zones == 'multi_az' else 'one zone'}"
+        label = f"{kind} {engine} hours in {'two zones' if zones == 'multi_az' else 'one zone'}"
         self._hours(resource, cost, f"rds.{engine}.{zones}.{kind}.hour", label)
         storage = resource.get("storage_type") or ("io1" if resource.get("iops") else "gp2")
         size = resource.get("allocated_storage")

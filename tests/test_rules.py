@@ -10,7 +10,7 @@ from conftest import example, raw_plan
 
 from planfare.plan import Plan, parse
 from planfare.prices import load_table
-from planfare.rules import BY_ID, RULES, Finding, Review, Settings, _price, money, review
+from planfare.rules import BY_ID, RULES, Finding, Review, Settings, money, review, unit_price
 
 GOLDEN = Path(__file__).parent / "golden" / "findings.json"
 EXAMPLES = Path(__file__).parent.parent / "examples" / "rules"
@@ -214,6 +214,6 @@ def test_region_without_prices_says_so() -> None:
 def test_money() -> None:
     assert money(Decimal("1234.565")) == "$1,234.57"
     assert money(Decimal("-0.5")) == "-$0.50"
-    assert _price(Decimal("0.052")) == "$0.052"
-    assert _price(Decimal("0.01")) == "$0.01"
-    assert _price(Decimal("0.1")) == "$0.10"
+    assert unit_price(Decimal("0.052")) == "$0.052"
+    assert unit_price(Decimal("0.01")) == "$0.01"
+    assert unit_price(Decimal("0.1")) == "$0.10"

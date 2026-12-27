@@ -1,0 +1,168 @@
+{
+ "passed": false,
+ "failures": [
+  "The monthly cost rises by $398.10, and the limit is $100.00."
+ ],
+ "monthly_cost": {
+  "currency": "USD",
+  "before": "0",
+  "after": "398.1040",
+  "change": "398.1040",
+  "prices_read_on": "2026-12-27"
+ },
+ "resources": [
+  {
+   "address": "aws_db_instance.shop",
+   "change": "create",
+   "before": "0",
+   "after": "136.170",
+   "unknown": null
+  },
+  {
+   "address": "aws_ec2_transit_gateway_vpc_attachment.main",
+   "change": "create",
+   "before": "0",
+   "after": "43.80",
+   "unknown": null
+  },
+  {
+   "address": "aws_instance.web",
+   "change": "create",
+   "before": "0",
+   "after": "41.5460",
+   "unknown": null
+  },
+  {
+   "address": "aws_nat_gateway.main",
+   "change": "create",
+   "before": "0",
+   "after": "37.960",
+   "unknown": null
+  },
+  {
+   "address": "aws_ebs_volume.fast",
+   "change": "create",
+   "before": "0",
+   "after": "36.9900",
+   "unknown": null
+  },
+  {
+   "address": "aws_lb.web",
+   "change": "create",
+   "before": "0",
+   "after": "27.010",
+   "unknown": null
+  },
+  {
+   "address": "aws_elb.classic",
+   "change": "create",
+   "before": "0",
+   "after": "21.900",
+   "unknown": null
+  },
+  {
+   "address": "aws_lb.internal",
+   "change": "create",
+   "before": "0",
+   "after": "19.710",
+   "unknown": null
+  },
+  {
+   "address": "aws_vpc_endpoint.logs",
+   "change": "create",
+   "before": "0",
+   "after": "17.520",
+   "unknown": null
+  },
+  {
+   "address": "aws_instance.small",
+   "change": "create",
+   "before": "0",
+   "after": "10.6580",
+   "unknown": null
+  },
+  {
+   "address": "aws_eip.nat",
+   "change": "create",
+   "before": "0",
+   "after": "3.650",
+   "unknown": null
+  },
+  {
+   "address": "aws_ebs_volume.default_type",
+   "change": "create",
+   "before": "0",
+   "after": "1.190",
+   "unknown": null
+  },
+  {
+   "address": "aws_db_instance.oracle",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": "the database engine oracle-se2 is not in the price table"
+  },
+  {
+   "address": "aws_ec2_transit_gateway.hub",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "aws_instance.not_in_table",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": "the price table has no row for ec2.linux.x2iedn.32xlarge.hour"
+  },
+  {
+   "address": "aws_kms_key.main",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": "aws_kms_key is not in the price table"
+  },
+  {
+   "address": "aws_subnet.public[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "aws_subnet.public[1]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "aws_vpc.main",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "aws_vpc_endpoint.s3",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  }
+ ],
+ "new": [
+  {
+   "rule": "PF009",
+   "severity": "medium",
+   "resource": "aws_ec2_transit_gateway_vpc_attachment.main",
+   "text": "aws_ec2_transit_gateway_vpc_attachment.main costs $43.80 a month, but no route table of aws_vpc.main sends traffic to aws_ec2_transit_gateway.hub, so nothing can use it. Add an aws_route with transit_gateway_id as the target, or remove the attachment."
+  }
+ ],
+ "existing": [],
+ "fixed": [],
+ "accepted": [],
+ "not_checked": [],
+ "other_providers": {}
+}

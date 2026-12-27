@@ -1,0 +1,79 @@
+name: planfare
+description: Shows the monthly AWS cost change and the network mistakes of a Terraform plan in code review
+author: Tunahan Arslan
+branding:
+  icon: dollar-sign
+  color: green
+
+inputs:
+  plan:
+    description: The plan as JSON, made with terraform show -json
+    required: true
+  config:
+    description: Settings file. Default is planfare.toml, if it exists
+    default: ""
+  exceptions:
+    description: Exceptions file. Default is planfare-exceptions.toml, if it exists
+    default: ""
+  source:
+    description: Folder with the Terraform files. Only used to find the lines for the SARIF file
+    default: "."
+  sarif:
+    description: Write the findings to this SARIF file, for github/codeql-action/upload-sarif
+    default: ""
+  json:
+    description: Write the result to this JSON file
+    default: ""
+  title:
+    description: A name for this plan. Needed when one pull request checks more than one plan
+    default: ""
+  comment:
+    description: Write a comment on the pull request and keep it up to date (true or false)
+    default: "true"
+  github-token:
+    description: Token for the comment. The job needs the permission pull-requests write
+    default: ${{ github.token }}
+
+outputs:
+  passed:
+    description: true or false
+    value: ${{ steps.planfare.outputs.passed }}
+  monthly-change:
+    description: Change of the monthly cost in USD, for example 41.61 or -3.65
+    value: ${{ steps.planfare.outputs.monthly-change }}
+  new-findings:
+    description: Number of findings that this change adds
+    value: ${{ steps.planfare.outputs.new-findings }}
+
+runs:
+  using: composite
+  steps:
+    - name: planfare
+      id: planfare
+      shell: bash
+      # Inputs go through the environment and never into the script text, so they cannot become commands.
+      env:
+        PLAN: ${{ inputs.plan }}
+        CONFIG: ${{ inputs.config }}
+        EXCEPTIONS: ${{ inputs.exceptions }}
+        SOURCE: ${{ inputs.source }}
+        SARIF: ${{ inputs.sarif }}
+        JSON: ${{ inputs.json }}
+        TITLE: ${{ inputs.title }}
+        COMMENT: ${{ inputs.comment }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        PYTHONPATH: ${{ github.action_path }}/src
+        PYTHONDONTWRITEBYTECODE: "1"
+      run: |
+        if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
+          echo "::error::planfare needs Python 3.11 or newer. ubuntu-24.04 has it, or use actions/setup-python."
+          exit 2
+        fi
+        options=(--github "--source=$SOURCE" "--title=$TITLE")
+        if [ -n "$CONFIG" ]; then options+=("--config=$CONFIG"); fi
+        if [ -n "$EXCEPTIONS" ]; then options+=("--exceptions=$EXCEPTIONS"); fi
+        if [ -n "$SARIF" ]; then options+=("--sarif=$SARIF"); fi
+        if [ -n "$JSON" ]; then options+=("--json=$JSON"); fi
+        if [ "$COMMENT" != "true" ]; then options+=(--no-comment); fi
+        # -P keeps files of the checked repository out of the import path.
+        python3 -P -m planfare "${options[@]}" -- "$PLAN"

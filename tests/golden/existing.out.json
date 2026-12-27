@@ -1,0 +1,80 @@
+{
+ "passed": true,
+ "failures": [],
+ "monthly_cost": {
+  "currency": "USD",
+  "before": "48.910",
+  "after": "45.260",
+  "change": "-3.650",
+  "prices_read_on": "2026-12-27"
+ },
+ "resources": [
+  {
+   "address": "aws_eip.old",
+   "change": "delete",
+   "before": "3.650",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "aws_route_table_association.private_b",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "aws_subnet.private_b",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "aws_vpc_security_group_ingress_rule.ssh",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  }
+ ],
+ "new": [
+  {
+   "rule": "PF005",
+   "severity": "high",
+   "resource": "aws_vpc_security_group_ingress_rule.ssh",
+   "text": "aws_vpc_security_group_ingress_rule.ssh opens port 22 (SSH) to everyone (0.0.0.0/0). It adds nothing to the bill, the cost is the risk: anyone on the internet can try to log in. For logins allow only your own range, or use Session Manager, which needs no open port."
+  },
+  {
+   "rule": "PF002",
+   "severity": "medium",
+   "resource": "aws_nat_gateway.main",
+   "text": "aws_nat_gateway.main is in eu-central-1a, but aws_subnet.private_b in eu-central-1b uses it. Traffic between zones costs $0.01 per GB on each side, so 1,000 GB a month adds $20.00. When eu-central-1a fails, that subnet loses the internet too. Put a NAT gateway and a route table in every zone. One more NAT gateway with its address costs $41.61 a month, so on cost alone it pays off above 2,081 GB a month per zone."
+  }
+ ],
+ "existing": [
+  {
+   "rule": "PF010",
+   "severity": "low",
+   "resource": "aws_eip.spare",
+   "text": "Nothing in this plan uses aws_eip.spare. A public IPv4 address costs $3.65 a month, in use or not. Attach it to something or delete the resource."
+  }
+ ],
+ "fixed": [
+  {
+   "rule": "PF010",
+   "severity": "low",
+   "resource": "aws_eip.old",
+   "text": "Nothing in this plan uses aws_eip.old. A public IPv4 address costs $3.65 a month, in use or not. Attach it to something or delete the resource."
+  }
+ ],
+ "accepted": [
+  {
+   "rule": "PF005",
+   "resource": "aws_vpc_security_group_ingress_rule.ssh",
+   "until": "2027-01-31"
+  }
+ ],
+ "not_checked": [],
+ "other_providers": {}
+}

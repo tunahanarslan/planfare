@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -227,6 +228,8 @@ class Plan:
     after: Graph
     changes: list[Change]
     terraform_version: str
+    others: dict[str, int] = field(default_factory=dict)  # resources of other providers, counted by provider
+    sensitive: frozenset[str] = frozenset()  # texts that Terraform marks as sensitive
 
 
 def load(path: Path) -> Plan:
@@ -249,10 +252,17 @@ def parse(raw: Any) -> Plan:
     root = raw.get("configuration", {}).get("root_module", {})
     region = _provider_region(raw)
     changes = []
+    others: Counter[str] = Counter()
+    sensitive: set[str] = set()
     for item in raw.get("resource_changes", []):
-        if item.get("mode") != "managed" or not item["type"].startswith("aws_"):
+        if item.get("mode") != "managed":
             continue
         change = item["change"]
+        for side in ("before", "after"):
+            sensitive.update(_marked(change.get(side), change.get(f"{side}_sensitive")))
+        if not item["type"].startswith("aws_"):
+            others[item["type"].split("_")[0]] += 1
+            continue
         before = after = None
         if change.get("before") is not None:
             before = _resource(item, change["before"], {}, {})
@@ -264,6 +274,8 @@ def parse(raw: Any) -> Plan:
         after=Graph((c.after for c in changes if c.after), root, region, _has_default_tags(raw)),
         changes=changes,
         terraform_version=raw.get("terraform_version", ""),
+        others=dict(others),
+        sensitive=frozenset(sensitive),
     )
 
 
@@ -365,6 +377,24 @@ def _literal_index(name: str) -> Key:
 
 def _inside(path: tuple[Step, ...], parent: tuple[Step, ...], child: str) -> bool:
     return len(path) > len(parent) and path[: len(parent)] == parent and path[len(parent)].name == child
+
+
+def _marked(value: Any, marks: Any) -> Iterator[str]:
+    """The texts that the plan marks as sensitive. The plan file itself holds them readable."""
+    if marks is True:
+        if isinstance(value, dict):
+            value = list(value.values())
+        if isinstance(value, list):
+            for item in value:
+                yield from _marked(item, True)
+        elif isinstance(value, str) and len(value) > 3:  # a shorter text would black out half of the report
+            yield value
+    elif isinstance(marks, dict) and isinstance(value, dict):
+        for name, mark in marks.items():
+            yield from _marked(value.get(name), mark)
+    elif isinstance(marks, list) and isinstance(value, list):
+        for item, mark in zip(value, marks, strict=False):
+            yield from _marked(item, mark)
 
 
 def _contains_true(value: Any) -> bool:

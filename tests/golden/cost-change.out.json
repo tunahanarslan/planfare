@@ -1,0 +1,54 @@
+{
+ "passed": true,
+ "failures": [],
+ "monthly_cost": {
+  "currency": "USD",
+  "before": "154.472",
+  "after": "152.8220",
+  "change": "-1.6500",
+  "prices_read_on": "2026-12-27"
+ },
+ "resources": [
+  {
+   "address": "aws_nat_gateway.main[1]",
+   "change": "delete",
+   "before": "37.960",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "aws_instance.app",
+   "change": "update",
+   "before": "39.642",
+   "after": "74.682",
+   "unknown": null
+  },
+  {
+   "address": "aws_lb.web",
+   "change": "replace",
+   "before": "19.710",
+   "after": "27.010",
+   "unknown": null
+  },
+  {
+   "address": "aws_eip.nat[1]",
+   "change": "delete",
+   "before": "3.650",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "aws_ebs_volume.data",
+   "change": "update",
+   "before": "11.900",
+   "after": "9.5200",
+   "unknown": null
+  }
+ ],
+ "new": [],
+ "existing": [],
+ "fixed": [],
+ "accepted": [],
+ "not_checked": [],
+ "other_providers": {}
+}

@@ -1,0 +1,221 @@
+{
+ "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+ "version": "2.1.0",
+ "runs": [
+  {
+   "tool": {
+    "driver": {
+     "name": "planfare",
+     "informationUri": "https://github.com/tunahanarslan/planfare",
+     "rules": [
+      {
+       "id": "PF001",
+       "name": "nat-without-gateway-endpoint",
+       "shortDescription": {
+        "text": "S3 or DynamoDB traffic goes through a paid NAT gateway"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf001",
+       "defaultConfiguration": {
+        "level": "warning"
+       }
+      },
+      {
+       "id": "PF002",
+       "name": "nat-in-other-zone",
+       "shortDescription": {
+        "text": "A subnet uses a NAT gateway in another zone"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf002",
+       "defaultConfiguration": {
+        "level": "warning"
+       }
+      },
+      {
+       "id": "PF003",
+       "name": "overlapping-ranges",
+       "shortDescription": {
+        "text": "Connected VPCs have overlapping ranges"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf003",
+       "defaultConfiguration": {
+        "level": "error"
+       }
+      },
+      {
+       "id": "PF004",
+       "name": "private-subnet-is-public",
+       "shortDescription": {
+        "text": "A private subnet has a route to the internet gateway"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf004",
+       "defaultConfiguration": {
+        "level": "error"
+       }
+      },
+      {
+       "id": "PF005",
+       "name": "port-open-to-everyone",
+       "shortDescription": {
+        "text": "SSH, remote desktop or a database port is open to the internet"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf005",
+       "defaultConfiguration": {
+        "level": "error"
+       }
+      },
+      {
+       "id": "PF006",
+       "name": "acl-allows-everything",
+       "shortDescription": {
+        "text": "A network ACL filters nothing"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf006",
+       "defaultConfiguration": {
+        "level": "note"
+       }
+      },
+      {
+       "id": "PF007",
+       "name": "subnet-almost-full",
+       "shortDescription": {
+        "text": "A subnet has almost no addresses left"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf007",
+       "defaultConfiguration": {
+        "level": "warning"
+       }
+      },
+      {
+       "id": "PF008",
+       "name": "missing-cost-tag",
+       "shortDescription": {
+        "text": "Paid resources have no cost tag"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf008",
+       "defaultConfiguration": {
+        "level": "note"
+       }
+      },
+      {
+       "id": "PF009",
+       "name": "connection-without-route",
+       "shortDescription": {
+        "text": "A peering or a transit gateway attachment has no route"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf009",
+       "defaultConfiguration": {
+        "level": "warning"
+       }
+      },
+      {
+       "id": "PF010",
+       "name": "idle-public-address",
+       "shortDescription": {
+        "text": "A public IPv4 address is paid for and not used"
+       },
+       "helpUri": "https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md#pf010",
+       "defaultConfiguration": {
+        "level": "note"
+       }
+      }
+     ]
+    }
+   },
+   "results": [
+    {
+     "ruleId": "PF005",
+     "ruleIndex": 4,
+     "level": "error",
+     "message": {
+      "text": "aws_vpc_security_group_ingress_rule.ssh opens port 22 (SSH) to everyone (0.0.0.0/0). It adds nothing to the bill, the cost is the risk: anyone on the internet can try to log in. For logins allow only your own range, or use Session Manager, which needs no open port."
+     },
+     "baselineState": "new",
+     "partialFingerprints": {
+      "primaryLocationLineHash": "5c3ae9ecb58d6517:1"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/existing/after/main.tf"
+        },
+        "region": {
+         "startLine": 73
+        }
+       },
+       "logicalLocations": [
+        {
+         "fullyQualifiedName": "aws_vpc_security_group_ingress_rule.ssh"
+        }
+       ]
+      }
+     ],
+     "suppressions": [
+      {
+       "kind": "external",
+       "justification": "Open until the VPN is ready | asked by @ops (until 2027-01-31)"
+      }
+     ]
+    },
+    {
+     "ruleId": "PF002",
+     "ruleIndex": 1,
+     "level": "warning",
+     "message": {
+      "text": "aws_nat_gateway.main is in eu-central-1a, but aws_subnet.private_b in eu-central-1b uses it. Traffic between zones costs $0.01 per GB on each side, so 1,000 GB a month adds $20.00. When eu-central-1a fails, that subnet loses the internet too. Put a NAT gateway and a route table in every zone. One more NAT gateway with its address costs $41.61 a month, so on cost alone it pays off above 2,081 GB a month per zone."
+     },
+     "baselineState": "new",
+     "partialFingerprints": {
+      "primaryLocationLineHash": "c0cede90f4ec49c7:1"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/existing/after/main.tf"
+        },
+        "region": {
+         "startLine": 26
+        }
+       },
+       "logicalLocations": [
+        {
+         "fullyQualifiedName": "aws_nat_gateway.main"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "ruleId": "PF010",
+     "ruleIndex": 9,
+     "level": "note",
+     "message": {
+      "text": "Nothing in this plan uses aws_eip.spare. A public IPv4 address costs $3.65 a month, in use or not. Attach it to something or delete the resource."
+     },
+     "baselineState": "unchanged",
+     "partialFingerprints": {
+      "primaryLocationLineHash": "ea7225abeef27c81:1"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "examples/existing/after/main.tf"
+        },
+        "region": {
+         "startLine": 81
+        }
+       },
+       "logicalLocations": [
+        {
+         "fullyQualifiedName": "aws_eip.spare"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

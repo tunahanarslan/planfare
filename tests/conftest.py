@@ -43,7 +43,7 @@ def small_plan(resources: list[tuple[str, dict[str, Any]]], region: str = "eu-ce
         values = {"id": f"id:{address}", "region": region, "tags_all": {"CostCenter": "test"}}
         for name, value in given.items():
             if isinstance(value, list):
-                values[name] = [f"id:{v}" if v in names else v for v in value]  # type: ignore[assignment]
+                values[name] = [f"id:{v}" if isinstance(v, str) and v in names else v for v in value]  # type: ignore[assignment]
             else:
                 values[name] = f"id:{value}" if value in names else value
         kind, name = address.split(".")

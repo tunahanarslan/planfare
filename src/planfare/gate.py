@@ -24,10 +24,16 @@ class Result:
     waived: tuple[tuple[Finding, Waiver], ...]
     messages: tuple[str, ...]  # about the exceptions themselves
     regions: tuple[str, ...]
+    others: dict[str, int]
+    sensitive: frozenset[str]
 
     @property
     def delta(self) -> Decimal:
         return sum((c.delta for c in self.costs), Decimal(0))
+
+    @property
+    def old_total(self) -> Decimal:
+        return sum((c.old for c in self.costs), Decimal(0))
 
     @property
     def new_total(self) -> Decimal:
@@ -91,6 +97,8 @@ def judge(plan: Plan, table: PriceTable, config: Config, waivers: tuple[Waiver, 
         waived=tuple(waived),
         messages=tuple(messages),
         regions=tuple(sorted(regions - {""})),
+        others=plan.others,
+        sensitive=plan.sensitive,
     )
 
 

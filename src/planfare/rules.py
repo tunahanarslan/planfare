@@ -122,7 +122,7 @@ def nat_without_gateway_endpoint(context: Context) -> Result:
         assert nat is not None
         per_gb = context.usd(tables[0].resource, "nat_gateway.gb")
         cost = (
-            f"Every GB costs {_price(per_gb)} in NAT processing, so 1,000 GB a month is {money(per_gb * THOUSAND)}."
+            f"Every GB costs {unit_price(per_gb)} in NAT processing, so 1,000 GB a month is {money(per_gb * THOUSAND)}."
             if per_gb is not None
             else "NAT processing is billed per GB. The price for this region is not in the table."
         )
@@ -184,7 +184,7 @@ def nat_in_other_zone(context: Context) -> Result:
             another = (hour + ip) * HOURS
             even = math.ceil(another / both)
             cost = (
-                f"Traffic between zones costs {_price(one_side)} per GB on each side, so 1,000 GB a month adds "
+                f"Traffic between zones costs {unit_price(one_side)} per GB on each side, so 1,000 GB a month adds "
                 f"{money(both * THOUSAND)}."
             )
             fix = (
@@ -461,7 +461,9 @@ def connection_without_route(context: Context) -> Result:
             [f"to {ranges[v.address][0]} in a route table of {v.address}" for v in silent if ranges[v.address]]
         )
         gb = context.usd(peering, "data_transfer.cross_az.gb")
-        price = f"traffic between zones costs {_price(gb)} per GB on each side" if gb is not None else "traffic does"
+        price = (
+            f"traffic between zones costs {unit_price(gb)} per GB on each side" if gb is not None else "traffic does"
+        )
         yield Finding(
             "PF009",
             peering.address,
@@ -600,8 +602,11 @@ def review(plan: Plan, table: PriceTable, usage: Usage, settings: Settings) -> R
     parts_before: dict[tuple[str, str], set[str]] = {}
     for finding in old:
         parts_before.setdefault(_place(finding), set()).update(finding.parts)
-    new = [f for f in now if f.parts - parts_before.get(_place(f), set())]
-    existing = [f for f in now if f not in new]
+    new: list[Finding] = []
+    existing: list[Finding] = []
+    for finding in now:
+        added = finding.parts - parts_before.get(_place(finding), set())
+        (new if added else existing).append(finding)
     still = {_place(f) for f in now}
     fixed = [f for f in old if _place(f) not in still]
     return Review(tuple(new), tuple(existing), tuple(fixed), not_checked)
@@ -627,7 +632,7 @@ def money(amount: Decimal) -> str:
     return f"-${-rounded:,}" if rounded < 0 else f"${rounded:,}"
 
 
-def _price(amount: Decimal) -> str:
+def unit_price(amount: Decimal) -> str:
     """A unit price with all its digits: $0.052 and not $0.05."""
     text = f"{amount.normalize():f}"
     whole, _, digits = text.partition(".")

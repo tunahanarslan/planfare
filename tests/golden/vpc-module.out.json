@@ -1,0 +1,205 @@
+{
+ "passed": true,
+ "failures": [],
+ "monthly_cost": {
+  "currency": "USD",
+  "before": "0",
+  "after": "85.130",
+  "change": "85.130",
+  "prices_read_on": "2026-12-27"
+ },
+ "resources": [
+  {
+   "address": "module.vpc.aws_nat_gateway.this[0]",
+   "change": "create",
+   "before": "0",
+   "after": "63.960",
+   "unknown": null
+  },
+  {
+   "address": "aws_instance.app",
+   "change": "create",
+   "before": "0",
+   "after": "17.520",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_eip.nat[0]",
+   "change": "create",
+   "before": "0",
+   "after": "3.650",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_default_network_acl.this[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_default_route_table.default[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_default_security_group.this[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_internet_gateway.this[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route.private_nat_gateway[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route.public_internet_gateway[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route_table.private[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route_table.public[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route_table_association.private[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route_table_association.private[1]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route_table_association.private[2]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route_table_association.public[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route_table_association.public[1]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_route_table_association.public[2]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_subnet.private[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_subnet.private[1]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_subnet.private[2]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_subnet.public[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_subnet.public[1]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_subnet.public[2]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  },
+  {
+   "address": "module.vpc.aws_vpc.this[0]",
+   "change": "create",
+   "before": "0",
+   "after": "0",
+   "unknown": null
+  }
+ ],
+ "new": [
+  {
+   "rule": "PF001",
+   "severity": "medium",
+   "resource": "module.vpc.aws_route_table.private[0]",
+   "text": "module.vpc.aws_route_table.private[0] sends traffic for S3 and DynamoDB through a NAT gateway, because module.vpc.aws_vpc.this[0] has no gateway endpoint for S3 and DynamoDB. Every GB costs $0.052 in NAT processing, so 1,000 GB a month is $52.00. A gateway endpoint has no charge. Add an aws_vpc_endpoint of type Gateway for S3 and DynamoDB and list module.vpc.aws_route_table.private[0] in route_table_ids."
+  },
+  {
+   "rule": "PF002",
+   "severity": "medium",
+   "resource": "module.vpc.aws_nat_gateway.this[0]",
+   "text": "module.vpc.aws_nat_gateway.this[0] is in eu-central-1a, but module.vpc.aws_subnet.private[1] and module.vpc.aws_subnet.private[2] in eu-central-1b and eu-central-1c use it. Traffic between zones costs $0.01 per GB on each side, so 1,000 GB a month adds $20.00. When eu-central-1a fails, those subnets lose the internet too. Put a NAT gateway and a route table in every zone. One more NAT gateway with its address costs $41.61 a month, so on cost alone it pays off above 2,081 GB a month per zone."
+  }
+ ],
+ "existing": [],
+ "fixed": [],
+ "accepted": [],
+ "not_checked": [
+  {
+   "rule": "PF010",
+   "text": "module.vpc.aws_eip.nat[0]: module.vpc.aws_nat_gateway.this[0] may use it, the plan does not say"
+  }
+ ],
+ "other_providers": {}
+}
