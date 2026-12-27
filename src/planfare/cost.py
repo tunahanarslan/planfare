@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from planfare.plan import Graph, Plan, Resource
+from planfare.plan import Graph, Json, Plan, Resource
 from planfare.prices import Price, PriceTable
 
 HOURS = 730  # the number of hours AWS uses for a month
@@ -71,7 +71,6 @@ class Cost:
     traffic: list[Traffic] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     unknown: str = ""
-    free: bool = False
 
     @property
     def monthly(self) -> Decimal:
@@ -119,7 +118,7 @@ class Calculator:
 
     def cost(self, resource: Resource) -> Cost:
         if resource.type in FREE:
-            return Cost(free=True)
+            return Cost()
         method = getattr(self, f"_{resource.type}", None)
         if method is None:
             return Cost(unknown=f"{resource.type} is not in the price table")
@@ -205,8 +204,7 @@ class Calculator:
     def _aws_vpc_endpoint(self, resource: Resource, cost: Cost) -> None:
         kind = resource.get("vpc_endpoint_type", "Gateway")
         if kind == "Gateway":
-            cost.free = True
-            return
+            return  # no hourly price and no price per GB
         if kind != "Interface":
             raise NoPrice(f"a VPC endpoint of type {kind} is not in the price table")
         zones = self.subnet_count(resource, "subnet_ids")
@@ -232,12 +230,12 @@ class Calculator:
         disks = resource.get("root_block_device", [])
         root = disks[0] if disks else {}
         if root.get("volume_size") and root.get("volume_type"):
-            self._disk(resource, cost, root, root["volume_type"])
+            self._disk(resource, cost, root, root["volume_size"], root["volume_type"])
         else:
             cost.notes.append("the size of the root disk is not in the plan")
         for disk in resource.get("ebs_block_device", []):
             if disk.get("volume_size"):
-                self._disk(resource, cost, disk, disk.get("volume_type") or "gp2")
+                self._disk(resource, cost, disk, disk["volume_size"], disk.get("volume_type") or "gp2")
             else:
                 cost.notes.append("the size of a disk is not in the plan")
         if resource.address not in self._with_eip and self._gets_public_address(resource):
@@ -247,16 +245,10 @@ class Calculator:
         if not resource.get("size"):
             raise NoPrice("the disk size is not in the plan")
         # The provider documentation names gp2 as the default type.
-        disk = {
-            "volume_size": resource.get("size"),
-            "iops": resource.get("iops"),
-            "throughput": resource.get("throughput"),
-        }
-        self._disk(resource, cost, disk, resource.get("type", "gp2"))
+        self._disk(resource, cost, resource.values, resource.get("size"), resource.get("type", "gp2"))
 
-    def _disk(self, resource: Resource, cost: Cost, disk: dict[str, int | None], kind: str) -> None:
-        size = Decimal(disk["volume_size"] or 0)
-        cost.items.append(Item(f"{size} GB {kind} disk", size, self.price(resource, f"ebs.{kind}.gb_month")))
+    def _disk(self, resource: Resource, cost: Cost, disk: Json, size: int, kind: str) -> None:
+        cost.items.append(Item(f"{size} GB {kind} disk", Decimal(size), self.price(resource, f"ebs.{kind}.gb_month")))
         if kind == "gp3":
             # 3,000 IOPS and 125 MiB/s are included.
             iops = Decimal(max((disk.get("iops") or 0) - 3000, 0))

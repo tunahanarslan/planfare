@@ -13,6 +13,7 @@ so the plan is a change to resources that already have ids.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import os
@@ -26,6 +27,12 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+
+from planfare.config import Config
+from planfare.gate import judge
+from planfare.plan import parse
+from planfare.prices import load_table
+from planfare.report import as_json
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
@@ -107,7 +114,7 @@ def start_provider(env: dict[str, str]) -> tuple[subprocess.Popen[bytes], str]:
     )
     quiet = env | {"TF_LOG": "OFF"} | {f"TF_LOG_{name}": "OFF" for name in loggers}
     process = subprocess.Popen([str(binary), "-debug"], env=quiet, stdout=log.open("wb"), stderr=log.open("ab"))
-    for _ in range(120):
+    for _ in range(480):  # the first start reads 800 MB from the disk
         match = re.search(r"TF_REATTACH_PROVIDERS='(\{.*\})'", log.read_text(encoding="utf-8", errors="replace"))
         if match:
             return process, match[1]
@@ -165,6 +172,12 @@ def comparable(plan: dict[str, Any]) -> str:
     return re.sub(pattern, lambda m: seen.setdefault(m[0], f"{m[1]}-{len(seen)}"), text)
 
 
+def verdict(plan: dict[str, Any]) -> str:
+    """What planfare says about a plan."""
+    result = judge(parse(plan), load_table(), Config(), (), dt.date.min)
+    return json.dumps(as_json(result))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("names", nargs="*", help="for example PF001/bad")
@@ -205,7 +218,10 @@ def main() -> int:
             for name, plan, seconds in results:
                 if args.check:
                     stored = json.loads(plan_file(name).read_text(encoding="utf-8"))
-                    if comparable(stored) != comparable(plan):
+                    # The simulator gives an applied resource random addresses and names, so there the answer
+                    # of planfare is compared. The other plans have to be equal in every field.
+                    same = verdict if (chosen[name] / "before").is_dir() else comparable
+                    if same(stored) != same(plan):
                         different.append(name)
                 else:
                     text = json.dumps(plan, indent=1, sort_keys=True) + "\n"

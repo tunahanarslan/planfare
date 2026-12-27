@@ -32,21 +32,40 @@ def example(name: str) -> Plan:
     return parse(raw_plan(name))
 
 
+class Later:
+    """A value that is only known after the apply. The configuration mentions the given names."""
+
+    def __init__(self, *names: str) -> None:
+        self.names = list(names)
+
+
 def small_plan(resources: list[tuple[str, dict[str, Any]]], region: str = "eu-central-1") -> Plan:
-    """A plan written by hand for the tests with random input. Every value is known.
+    """A plan written by hand for single cases and for the tests with random input.
 
     Pairs of ("aws_vpc.main", {"cidr_block": ...}). A value such as "aws_vpc.main" points at that resource.
     """
-    names = {address for address, _ in resources}
-    changes = []
+    addresses = {address for address, _ in resources}
+
+    def value_of(value: Any) -> Any:
+        if isinstance(value, list):
+            return [value_of(item) for item in value]
+        return f"id:{value}" if isinstance(value, str) and value in addresses else value
+
+    changes, config = [], []
     for address, given in resources:
-        values = {"id": f"id:{address}", "region": region, "tags_all": {"CostCenter": "test"}}
-        for name, value in given.items():
-            if isinstance(value, list):
-                values[name] = [f"id:{v}" if isinstance(v, str) and v in names else v for v in value]  # type: ignore[assignment]
-            else:
-                values[name] = f"id:{value}" if value in names else value
         kind, name = address.split(".")
-        change = {"actions": ["create"], "before": None, "after": values, "after_unknown": {}}
+        later = {key: value for key, value in given.items() if isinstance(value, Later)}
+        values = {"id": f"id:{address}", "region": region, "tags_all": {"CostCenter": "test"}}
+        values |= {key: value_of(value) for key, value in given.items() if key not in later}
+        change = {"actions": ["create"], "before": None, "after": values, "after_unknown": dict.fromkeys(later, True)}
         changes.append({"address": address, "mode": "managed", "type": kind, "name": name, "change": change})
-    return parse({"format_version": "1.2", "planned_values": {}, "resource_changes": changes})
+        expressions = {key: {"references": value.names} for key, value in later.items()}
+        config.append({"type": kind, "name": name, "expressions": expressions})
+    return parse(
+        {
+            "format_version": "1.2",
+            "planned_values": {},
+            "configuration": {"root_module": {"resources": config}},
+            "resource_changes": changes,
+        }
+    )

@@ -105,7 +105,8 @@ def nat_without_gateway_endpoint(context: Context) -> Result:
                 if any(e in endpoints for e in graph.links(item, "vpc_endpoint_id", "aws_vpc_endpoint").targets):
                     holders.append((item, "route_table_id"))
             links = [
-                graph.links(r, attribute, "aws_route_table", "aws_default_route_table") for r, attribute in holders
+                graph.links(r, attribute, "aws_route_table", "aws_default_route_table", "aws_vpc")
+                for r, attribute in holders
             ]
             attached = {target.address for link in links for target in link.targets}
             missing = [t for t in tables if t.resource.address not in attached]
@@ -133,19 +134,18 @@ def nat_without_gateway_endpoint(context: Context) -> Result:
         for service in gaps:
             if service in present:
                 problems.append(f"the {service} endpoint is not attached to {_names(gaps[service])}")
-        affected = list(dict.fromkeys(t.resource.address for group in gaps.values() for t in group))
+        affected = list(dict.fromkeys(table for group in gaps.values() for table in group))
         steps = []
         if absent:
-            tables_text = _join(affected)
             steps.append(
-                f"Add an aws_vpc_endpoint of type Gateway for {' and '.join(absent)} and list {tables_text} in "
+                f"Add an aws_vpc_endpoint of type Gateway for {' and '.join(absent)} and list {_names(affected)} in "
                 f"route_table_ids."
             )
         steps += [f"Add {_names(gaps[s])} to route_table_ids of the {s} endpoint." for s in gaps if s in present]
         yield Finding(
             "PF001",
-            affected[0],
-            f"{_join(affected)} {'sends' if len(affected) == 1 else 'send'} traffic for {' and '.join(gaps)} through "
+            affected[0].resource.address,
+            f"{_names(affected)} {'sends' if len(affected) == 1 else 'send'} traffic for {' and '.join(gaps)} through "
             f"a NAT gateway, because {' and '.join(problems)}. {cost} A gateway endpoint has no charge. "
             f"{' '.join(steps)}",
             frozenset(f"{service} {t.resource.address}" for service, group in gaps.items() for t in group),
@@ -274,7 +274,7 @@ def private_subnet_is_public(context: Context) -> Result:
         yield Finding(
             "PF004",
             subnet.resource.address,
-            f"{subnet.resource.address} is called private, but {subnet.table.resource.address} sends "
+            f"{subnet.resource.address} is called private, but {subnet.table.name} sends "
             f"{route.destination} to an internet gateway, which makes it a public subnet. A server that gets a "
             f"public address here can be reached from outside. {charge} {fix}, or rename the subnet if it is meant "
             f"to be public.",
@@ -404,7 +404,7 @@ def missing_cost_tag(context: Context) -> Result:
     total = Decimal(0)
     for resource in context.graph.resources.values():
         cost = context.costs.cost(resource)
-        if cost.free or not (cost.items or cost.traffic):
+        if not (cost.items or cost.traffic):
             continue
         tags = resource.values.get("tags_all")
         if tags is None:
@@ -435,6 +435,8 @@ def connection_without_route(context: Context) -> Result:
     def reaches(vpc: Resource, kind: str, target: Resource) -> bool | None:
         """None when a route exists but the plan does not say where it leads."""
         answer: bool | None = False
+        if any(route.kind == kind and route.target in (target, None) for route in network.loose_routes):
+            answer = None
         for table in network.tables_of(vpc):
             for route in table.routes:
                 if route.kind == kind and route.target is target:
@@ -462,7 +464,9 @@ def connection_without_route(context: Context) -> Result:
         )
         gb = context.usd(peering, "data_transfer.cross_az.gb")
         price = (
-            f"traffic between zones costs {unit_price(gb)} per GB on each side" if gb is not None else "traffic does"
+            f"traffic between zones costs {unit_price(gb)} per GB on each side"
+            if gb is not None
+            else "traffic between zones does"
         )
         yield Finding(
             "PF009",
@@ -511,7 +515,6 @@ def idle_public_address(context: Context) -> Result:
             links = graph.follow(resource, resource.names(attribute), ("aws_eip",))
         else:
             links = graph.links(resource, attribute, "aws_eip")
-            used.add(str(resource.get(attribute) or ""))
         used |= {target.address for target in links.targets}
         if _unsettled(resource, attribute, links):
             uncertain = resource.address
@@ -647,7 +650,7 @@ def _join(names: list[str], limit: int = 5) -> str:
 
 
 def _names(tables: list[RouteTable]) -> str:
-    return _join([table.resource.address for table in tables])
+    return _join([table.name for table in tables])
 
 
 def _unsettled(resource: Resource, attribute: str, links: Links) -> bool:

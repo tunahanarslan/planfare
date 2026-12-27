@@ -23,7 +23,6 @@ class Result:
     failures: tuple[str, ...]
     waived: tuple[tuple[Finding, Waiver], ...]
     messages: tuple[str, ...]  # about the exceptions themselves
-    regions: tuple[str, ...]
     others: dict[str, int]
     sensitive: frozenset[str]
 
@@ -87,7 +86,6 @@ def judge(plan: Plan, table: PriceTable, config: Config, waivers: tuple[Waiver, 
     for waiver in valid:
         if waiver.rule != "budget" and waiver not in used and not any(waiver.covers(f) for f in present):
             messages.append(f"The exception for {_name(waiver)} matches nothing and can be removed.")
-    regions = {str(c.after.get("region") or plan.after.region or "") for c in plan.changes if c.after}
     return Result(
         costs=costs,
         review=review,
@@ -96,7 +94,6 @@ def judge(plan: Plan, table: PriceTable, config: Config, waivers: tuple[Waiver, 
         failures=tuple(failures),
         waived=tuple(waived),
         messages=tuple(messages),
-        regions=tuple(sorted(regions - {""})),
         others=plan.others,
         sensitive=plan.sensitive,
     )

@@ -1,0 +1,9 @@
+[budget]
+max_monthly_increase = 50
+
+[findings]
+fail_on = "high"
+
+[traffic]
+# GB a month, taken from the bill. Without a line here the report shows the price per GB only.
+"aws_nat_gateway.main" = 200

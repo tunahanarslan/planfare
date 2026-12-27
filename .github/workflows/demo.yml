@@ -1,0 +1,67 @@
+# Shows the action on this repository. A real project has its own plan step with its own state.
+# This job has no AWS account, so it first applies the base branch to a simulator (moto) and then plans the
+# pull request against that state.
+name: demo
+
+on:
+  push:
+    branches: [main]
+    paths: [demo/**, action.yml, src/**, .github/workflows/demo.yml]
+  pull_request:
+    paths: [demo/**]
+
+permissions:
+  contents: read
+  pull-requests: write # for the comment
+  security-events: write # for the lines in the diff
+
+concurrency:
+  group: demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      AWS_ENDPOINT_URL: http://127.0.0.1:5000
+      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform-plugins
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: base
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - name: Start the simulator
+        run: |
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          uv sync --frozen --group plans
+          uv run --no-sync python -m moto.server -H 127.0.0.1 -p 5000 > moto.log 2>&1 &
+          timeout 60 bash -c 'until curl -fs http://127.0.0.1:5000/moto-api/ > /dev/null; do sleep 1; done'
+      - name: Apply the base branch to the simulator
+        run: |
+          terraform -chdir=base/demo init -input=false
+          terraform -chdir=base/demo apply -input=false -auto-approve
+          cp base/demo/terraform.tfstate demo/
+      - name: Plan the change
+        run: |
+          terraform -chdir=demo init -input=false
+          terraform -chdir=demo plan -input=false -out=plan.tfplan
+          terraform -chdir=demo show -json plan.tfplan > plan.json
+      - name: Cost and network
+        uses: ./
+        with:
+          plan: plan.json
+          config: demo/planfare.toml
+          source: demo
+          sarif: planfare.sarif
+      - name: Show the findings next to the code
+        if: always() && hashFiles('planfare.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: planfare.sarif

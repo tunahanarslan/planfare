@@ -39,6 +39,12 @@ class RouteTable:
     vpc: Resource | None
     routes: list[Route] = field(default_factory=list)
 
+    @property
+    def name(self) -> str:
+        # Terraform has no resource for the main table that AWS makes together with a VPC.
+        is_vpc = self.resource.type == "aws_vpc"
+        return f"the main route table of {self.resource.address}" if is_vpc else self.resource.address
+
     def default_route(self, kind: str) -> Route | None:
         return next((r for r in self.routes if r.everywhere and r.kind == kind), None)
 
@@ -56,6 +62,7 @@ class Network:
     def __init__(self, graph: Graph) -> None:
         self.graph = graph
         self.tables = self._read_tables()
+        self.loose_routes: list[Route] = []  # routes in a table that this plan does not name
         self._read_single_routes()
         self.main_tables = self._read_main_tables()
         self.subnets = self._read_subnets()
@@ -132,27 +139,34 @@ class Network:
 
     def _read_single_routes(self) -> None:
         for resource in self.graph.all("aws_route"):
-            table = self.graph.links(resource, "route_table_id", "aws_route_table", "aws_vpc").one
-            if table is None:
-                continue
-            if table.type == "aws_vpc":  # aws_vpc.main.main_route_table_id
-                continue
             destination = resource.get("destination_cidr_block") or resource.get("destination_ipv6_cidr_block") or ""
             route = Route(destination, "other", None, resource)
             for attribute, kind, types, prefix in ROUTE_TARGETS:
                 if resource.get(attribute):
                     route = self._known_route(resource, attribute, destination, kind, types, prefix, resource)
-                elif resource.is_unknown(attribute) and attribute in resource.config.get("expressions", {}):
-                    links = self.graph.links(resource, attribute, *types)
-                    if links.targets:
-                        route = Route(destination, kind, links.one, resource)
-            self.tables[table.address].routes.append(route)
+                elif (links := self.graph.links(resource, attribute, *types)).targets:
+                    route = Route(destination, kind, links.one, resource)
+            table = self._table_of(resource)
+            (table.routes if table else self.loose_routes).append(route)
+
+    def _table_of(self, route: Resource) -> RouteTable | None:
+        known = route.get("route_table_id")
+        types = ("aws_route_table", "aws_default_route_table", "aws_vpc")
+        owner = self.graph.links(route, "route_table_id", *types).one
+        if owner is None and known:
+            owner = next((v for v in self.graph.all("aws_vpc") if v.get("main_route_table_id") == known), None)
+        if owner is None:
+            return None
+        if owner.type == "aws_vpc":  # aws_vpc.main.main_route_table_id
+            adopted = [t for t in self.tables_of(owner) if t.resource.type == "aws_default_route_table"]
+            return adopted[0] if adopted else self.tables.setdefault(owner.address, RouteTable(owner, owner))
+        return self.tables[owner.address]
 
     def _read_main_tables(self) -> dict[str, RouteTable]:
         """The table that subnets without an association use, by VPC address."""
         found = {}
         for table in self.tables.values():
-            if table.resource.type == "aws_default_route_table" and table.vpc is not None:
+            if table.resource.type in ("aws_default_route_table", "aws_vpc") and table.vpc is not None:
                 found[table.vpc.address] = table
         for resource in self.graph.all("aws_main_route_table_association"):
             vpc = self.graph.links(resource, "vpc_id", "aws_vpc").one

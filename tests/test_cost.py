@@ -61,7 +61,8 @@ def test_resources_without_a_price_are_unknown_and_not_free() -> None:
 
 
 def test_gateway_endpoint_is_free() -> None:
-    assert after("cost-create", "aws_vpc_endpoint.s3").free
+    cost = after("cost-create", "aws_vpc_endpoint.s3")
+    assert (cost.items, cost.traffic, cost.unknown) == ([], [], "")
 
 
 def test_a_missing_disk_size_is_said() -> None:
