@@ -119,4 +119,5 @@ The tool lists the reason for each of them. In CI the stored plans are also made
 compared. Two of them start from resources with random ids, so there only the answer of planfare is compared.
 
 `tools/measure.py` runs the command 5 times with every output written. On a Windows computer with Python 3.13 the
-median was 0.38 s for one VPC (24 resources) and 0.65 s for 60 of them (1,381 resources).
+median of two rounds was 0.38 s and 0.47 s for one VPC (24 resources), and 0.65 s and 0.72 s for 60 of them (1,381
+resources).
