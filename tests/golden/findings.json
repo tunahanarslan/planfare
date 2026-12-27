@@ -1,0 +1,341 @@
+{
+ "cost-change": {
+  "new": [],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "cost-create": {
+  "new": [
+   [
+    "PF009",
+    "aws_ec2_transit_gateway_vpc_attachment.main",
+    "aws_ec2_transit_gateway_vpc_attachment.main costs $43.80 a month, but no route table of aws_vpc.main sends traffic to aws_ec2_transit_gateway.hub, so nothing can use it. Add an aws_route with transit_gateway_id as the target, or remove the attachment."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "existing": {
+  "new": [
+   [
+    "PF005",
+    "aws_vpc_security_group_ingress_rule.ssh",
+    "aws_vpc_security_group_ingress_rule.ssh opens port 22 (SSH) to everyone (0.0.0.0/0). It adds nothing to the bill, the cost is the risk: anyone on the internet can try to log in. For logins allow only your own range, or use Session Manager, which needs no open port."
+   ],
+   [
+    "PF002",
+    "aws_nat_gateway.main",
+    "aws_nat_gateway.main is in eu-central-1a, but aws_subnet.private_b in eu-central-1b uses it. Traffic between zones costs $0.01 per GB on each side, so 1,000 GB a month adds $20.00. When eu-central-1a fails, that subnet loses the internet too. Put a NAT gateway and a route table in every zone. One more NAT gateway with its address costs $41.61 a month, so on cost alone it pays off above 2,081 GB a month per zone."
+   ]
+  ],
+  "existing": [
+   [
+    "PF010",
+    "aws_eip.spare"
+   ]
+  ],
+  "fixed": [
+   [
+    "PF010",
+    "aws_eip.old"
+   ]
+  ],
+  "not_checked": []
+ },
+ "PF001-bad": {
+  "new": [
+   [
+    "PF001",
+    "aws_route_table.private",
+    "aws_route_table.private sends traffic for S3 and DynamoDB through a NAT gateway, because aws_vpc.main has no gateway endpoint for S3 and DynamoDB. Every GB costs $0.052 in NAT processing, so 1,000 GB a month is $52.00. A gateway endpoint has no charge. Add an aws_vpc_endpoint of type Gateway for S3 and DynamoDB and list aws_route_table.private in route_table_ids."
+   ],
+   [
+    "PF001",
+    "aws_route_table.second_private",
+    "aws_route_table.second_private sends traffic for S3 through a NAT gateway, because the S3 endpoint is not attached to aws_route_table.second_private. Every GB costs $0.052 in NAT processing, so 1,000 GB a month is $52.00. A gateway endpoint has no charge. Add aws_route_table.second_private to route_table_ids of the S3 endpoint."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF001-good": {
+  "new": [],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF002-bad": {
+  "new": [
+   [
+    "PF001",
+    "aws_route_table.private",
+    "aws_route_table.private sends traffic for S3 and DynamoDB through a NAT gateway, because aws_vpc.main has no gateway endpoint for S3 and DynamoDB. Every GB costs $0.052 in NAT processing, so 1,000 GB a month is $52.00. A gateway endpoint has no charge. Add an aws_vpc_endpoint of type Gateway for S3 and DynamoDB and list aws_route_table.private in route_table_ids."
+   ],
+   [
+    "PF002",
+    "aws_nat_gateway.a",
+    "aws_nat_gateway.a is in eu-central-1a, but aws_subnet.private[1] in eu-central-1b uses it. Traffic between zones costs $0.01 per GB on each side, so 1,000 GB a month adds $20.00. When eu-central-1a fails, that subnet loses the internet too. Put a NAT gateway and a route table in every zone. One more NAT gateway with its address costs $41.61 a month, so on cost alone it pays off above 2,081 GB a month per zone."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF002-good": {
+  "new": [
+   [
+    "PF001",
+    "aws_route_table.private[\"eu-central-1a\"]",
+    "aws_route_table.private[\"eu-central-1a\"] and aws_route_table.private[\"eu-central-1b\"] send traffic for S3 and DynamoDB through a NAT gateway, because aws_vpc.main has no gateway endpoint for S3 and DynamoDB. Every GB costs $0.052 in NAT processing, so 1,000 GB a month is $52.00. A gateway endpoint has no charge. Add an aws_vpc_endpoint of type Gateway for S3 and DynamoDB and list aws_route_table.private[\"eu-central-1a\"] and aws_route_table.private[\"eu-central-1b\"] in route_table_ids."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF003-bad": {
+  "new": [
+   [
+    "PF003",
+    "aws_ec2_transit_gateway_vpc_attachment.shared",
+    "aws_ec2_transit_gateway_vpc_attachment.shared connects aws_vpc.office (10.20.64.0/18) and aws_vpc.shared (10.20.0.0/16), and these ranges overlap. The transit gateway accepts both, but it does not learn the routes of the second one, so part of the traffic goes nowhere. The overlap has no charge of its own. The cost comes later, because a VPC keeps its first range for life and moving means building a new one. Give aws_vpc.shared a range that no connected network uses before anything runs in it."
+   ],
+   [
+    "PF003",
+    "aws_vpc_peering_connection.app_data",
+    "aws_vpc_peering_connection.app_data connects aws_vpc.app (10.0.0.0/16) and aws_vpc.data (10.0.128.0/20), and these ranges overlap. AWS refuses a peering between overlapping ranges, so the apply stops half way. The overlap has no charge of its own. The cost comes later, because a VPC keeps its first range for life and moving means building a new one. Give aws_vpc.data a range that no connected network uses before anything runs in it."
+   ],
+   [
+    "PF009",
+    "aws_ec2_transit_gateway_vpc_attachment.office",
+    "aws_ec2_transit_gateway_vpc_attachment.office costs $43.80 a month, but no route table of aws_vpc.office sends traffic to aws_ec2_transit_gateway.hub, so nothing can use it. Add an aws_route with transit_gateway_id as the target, or remove the attachment."
+   ],
+   [
+    "PF009",
+    "aws_ec2_transit_gateway_vpc_attachment.shared",
+    "aws_ec2_transit_gateway_vpc_attachment.shared costs $43.80 a month, but no route table of aws_vpc.shared sends traffic to aws_ec2_transit_gateway.hub, so nothing can use it. Add an aws_route with transit_gateway_id as the target, or remove the attachment."
+   ],
+   [
+    "PF009",
+    "aws_vpc_peering_connection.app_data",
+    "aws_vpc_peering_connection.app_data connects two VPCs, but aws_vpc.app and aws_vpc.data have no route to it. Packets need a way there and a way back, so no connection works. The peering itself has no charge, traffic between zones costs $0.01 per GB on each side. Add an aws_route to 10.0.128.0/20 in a route table of aws_vpc.app and to 10.0.0.0/16 in a route table of aws_vpc.data, with vpc_peering_connection_id as the target."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF003-good": {
+  "new": [
+   [
+    "PF009",
+    "aws_vpc_peering_connection.app_data",
+    "aws_vpc_peering_connection.app_data connects two VPCs, but aws_vpc.app and aws_vpc.data have no route to it. Packets need a way there and a way back, so no connection works. The peering itself has no charge, traffic between zones costs $0.01 per GB on each side. Add an aws_route to 10.1.0.0/16 in a route table of aws_vpc.app and to 10.0.0.0/16 in a route table of aws_vpc.data, with vpc_peering_connection_id as the target."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF004-bad": {
+  "new": [
+   [
+    "PF004",
+    "aws_subnet.db",
+    "aws_subnet.db is called private, but aws_route_table.db sends ::/0 to an internet gateway, which makes it a public subnet. A server that gets a public address here can be reached from outside. The route has no charge. Use an aws_egress_only_internet_gateway as the target, which lets traffic out and not in, or rename the subnet if it is meant to be public."
+   ],
+   [
+    "PF004",
+    "aws_subnet.private_app",
+    "aws_subnet.private_app is called private, but aws_route_table.app sends 0.0.0.0/0 to an internet gateway, which makes it a public subnet. A server that gets a public address here can be reached from outside. The route has no charge, and every public address costs $3.65 a month. Point the route to a NAT gateway, or rename the subnet if it is meant to be public."
+   ],
+   [
+    "PF004",
+    "aws_subnet.private_jobs",
+    "aws_subnet.private_jobs is called private, but aws_default_route_table.main sends 0.0.0.0/0 to an internet gateway, which makes it a public subnet. A server that gets a public address here can be reached from outside. The route has no charge, and every public address costs $3.65 a month. Point the route to a NAT gateway, or rename the subnet if it is meant to be public."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF004-good": {
+  "new": [],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF005-bad": {
+  "new": [
+   [
+    "PF005",
+    "aws_security_group.bastion",
+    "aws_security_group.bastion opens port 22 (SSH) to everyone (0.0.0.0/0). It adds nothing to the bill, the cost is the risk: anyone on the internet can try to log in. For logins allow only your own range, or use Session Manager, which needs no open port."
+   ],
+   [
+    "PF005",
+    "aws_security_group.bastion",
+    "aws_security_group.bastion opens port 3389 (remote desktop) to everyone (::/0). It adds nothing to the bill, the cost is the risk: anyone on the internet can try to log in. For logins allow only your own range, or use Session Manager, which needs no open port."
+   ],
+   [
+    "PF005",
+    "aws_security_group_rule.db",
+    "aws_security_group_rule.db opens ports 5000 to 6000 to everyone, which includes 5432 (PostgreSQL) (0.0.0.0/0). It adds nothing to the bill, the cost is the risk: anyone on the internet can try to log in. For a database allow only the security group of the application."
+   ],
+   [
+    "PF005",
+    "aws_vpc_security_group_ingress_rule.all",
+    "aws_vpc_security_group_ingress_rule.all lets in every protocol and port from everywhere, SSH and databases included (0.0.0.0/0). It adds nothing to the bill, the cost is the risk: anyone on the internet can try to log in. For logins allow only your own range, or use Session Manager, which needs no open port. For a database allow only the security group of the application."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF005-good": {
+  "new": [],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF006-bad": {
+  "new": [
+   [
+    "PF006",
+    "aws_network_acl.inline",
+    "Rule 100 of aws_network_acl.inline allows every protocol from every address, and no deny rule has a lower number. The list filters nothing, so the security groups are the only protection. A network ACL has no charge. Allow only the ports these subnets need, or delete the list and use the default one, which does the same."
+   ],
+   [
+    "PF006",
+    "aws_network_acl.separate",
+    "Rule 100 of aws_network_acl.separate allows every protocol from every address, and no deny rule has a lower number. The list filters nothing, so the security groups are the only protection. A network ACL has no charge. Allow only the ports these subnets need, or delete the list and use the default one, which does the same."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF006-good": {
+  "new": [],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF007-bad": {
+  "new": [
+   [
+    "PF007",
+    "aws_subnet.app",
+    "aws_subnet.app (10.0.0.0/28) has 11 usable addresses, because AWS keeps 5 in every subnet. The resources in this plan need 9, which is 81% of them (a load balancer counts as 8). When a subnet is full, nothing new starts in it. A private address has no charge, but the range of a subnet cannot be changed later. Use a larger range now, for example a /24 with 251 usable addresses."
+   ],
+   [
+    "PF007",
+    "aws_subnet.edge[0]",
+    "aws_subnet.edge[0] (10.0.1.0/28) has 11 usable addresses, because AWS keeps 5 in every subnet. The resources in this plan need 12, which is more than it has (a load balancer counts as 8). When a subnet is full, nothing new starts in it. A private address has no charge, but the range of a subnet cannot be changed later. Use a larger range now, for example a /24 with 251 usable addresses."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF007-good": {
+  "new": [],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF008-bad": {
+  "new": [
+   [
+    "PF008",
+    "aws_ebs_volume.untagged",
+    "2 resources that cost money have no CostCenter tag: aws_ebs_volume.untagged and aws_ebs_volume.wrong_tag. Together they cost $14.28 a month without traffic, and the bill cannot show who spends it. Set CostCenter in default_tags of the AWS provider, which covers every resource at once, and activate the tag in the billing console."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF008-good": {
+  "new": [],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF009-bad": {
+  "new": [
+   [
+    "PF009",
+    "aws_ec2_transit_gateway_vpc_attachment.data",
+    "aws_ec2_transit_gateway_vpc_attachment.data costs $43.80 a month, but no route table of aws_vpc.data sends traffic to aws_ec2_transit_gateway.hub, so nothing can use it. Add an aws_route with transit_gateway_id as the target, or remove the attachment."
+   ],
+   [
+    "PF009",
+    "aws_vpc_peering_connection.app_data",
+    "aws_vpc_peering_connection.app_data connects two VPCs, but aws_vpc.data has no route to it. Packets need a way there and a way back, so no connection works. The peering itself has no charge, traffic between zones costs $0.01 per GB on each side. Add an aws_route to 10.0.0.0/16 in a route table of aws_vpc.data, with vpc_peering_connection_id as the target."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF009-good": {
+  "new": [],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF010-bad": {
+  "new": [
+   [
+    "PF010",
+    "aws_eip.old",
+    "Nothing in this plan uses aws_eip.old. A public IPv4 address costs $3.65 a month, in use or not. Attach it to something or delete the resource."
+   ],
+   [
+    "PF010",
+    "aws_eip.spare[0]",
+    "Nothing in this plan uses aws_eip.spare[0]. A public IPv4 address costs $3.65 a month, in use or not. Attach it to something or delete the resource."
+   ],
+   [
+    "PF010",
+    "aws_eip.spare[1]",
+    "Nothing in this plan uses aws_eip.spare[1]. A public IPv4 address costs $3.65 a month, in use or not. Attach it to something or delete the resource."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "PF010-good": {
+  "new": [],
+  "existing": [],
+  "fixed": [],
+  "not_checked": []
+ },
+ "vpc-module": {
+  "new": [
+   [
+    "PF001",
+    "module.vpc.aws_route_table.private[0]",
+    "module.vpc.aws_route_table.private[0] sends traffic for S3 and DynamoDB through a NAT gateway, because module.vpc.aws_vpc.this[0] has no gateway endpoint for S3 and DynamoDB. Every GB costs $0.052 in NAT processing, so 1,000 GB a month is $52.00. A gateway endpoint has no charge. Add an aws_vpc_endpoint of type Gateway for S3 and DynamoDB and list module.vpc.aws_route_table.private[0] in route_table_ids."
+   ],
+   [
+    "PF002",
+    "module.vpc.aws_nat_gateway.this[0]",
+    "module.vpc.aws_nat_gateway.this[0] is in eu-central-1a, but module.vpc.aws_subnet.private[1] and module.vpc.aws_subnet.private[2] in eu-central-1b and eu-central-1c use it. Traffic between zones costs $0.01 per GB on each side, so 1,000 GB a month adds $20.00. When eu-central-1a fails, those subnets lose the internet too. Put a NAT gateway and a route table in every zone. One more NAT gateway with its address costs $41.61 a month, so on cost alone it pays off above 2,081 GB a month per zone."
+   ]
+  ],
+  "existing": [],
+  "fixed": [],
+  "not_checked": [
+   [
+    "PF010",
+    "module.vpc.aws_eip.nat[0]: module.vpc.aws_nat_gateway.this[0] may use it, the plan does not say"
+   ]
+  ]
+ }
+}

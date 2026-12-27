@@ -159,9 +159,7 @@ class Calculator:
 
     def _aws_nat_gateway(self, resource: Resource, cost: Cost) -> None:
         if resource.get("availability_mode") == "regional":
-            raise NoPrice(
-                "a regional NAT gateway is billed per zone, and the plan does not say how many zones"
-            )
+            raise NoPrice("a regional NAT gateway is billed per zone, and the plan does not say how many zones")
         self._hours(resource, cost, "nat_gateway.hour", "NAT gateway hours")
         self._traffic(resource, cost, "nat_gateway.gb", "GB")
 
@@ -213,9 +211,7 @@ class Calculator:
             raise NoPrice(f"a VPC endpoint of type {kind} is not in the price table")
         zones = self.subnet_count(resource, "subnet_ids")
         if not zones:
-            raise NoPrice(
-                "an interface endpoint is billed per zone, and the plan does not say how many zones"
-            )
+            raise NoPrice("an interface endpoint is billed per zone, and the plan does not say how many zones")
         label = "1 endpoint zone" if zones == 1 else f"{zones} endpoint zones"
         self._hours(resource, cost, "vpc_endpoint_interface.hour", label, zones)
         self._traffic(resource, cost, "vpc_endpoint_interface.gb", "GB")
@@ -266,9 +262,7 @@ class Calculator:
             iops = Decimal(max((disk.get("iops") or 0) - 3000, 0))
             speed = Decimal(max((disk.get("throughput") or 0) - 125, 0))
             if iops:
-                cost.items.append(
-                    Item(f"{iops} extra IOPS", iops, self.price(resource, "ebs.gp3.iops_month"))
-                )
+                cost.items.append(Item(f"{iops} extra IOPS", iops, self.price(resource, "ebs.gp3.iops_month")))
             if speed:
                 price = self.price(resource, "ebs.gp3.gibps_month")
                 cost.items.append(Item(f"{speed} MiB/s extra throughput", speed, price, divide=1024))

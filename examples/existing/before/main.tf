@@ -58,3 +58,10 @@ resource "aws_security_group" "app" {
   vpc_id = aws_vpc.main.id
 }
 
+resource "aws_eip" "old" {
+  domain = "vpc"
+}
+
+resource "aws_eip" "spare" {
+  domain = "vpc"
+}

@@ -106,13 +106,9 @@ def start_provider(env: dict[str, str]) -> tuple[subprocess.Popen[bytes], str]:
         "PROVIDER_AWS",
     )
     quiet = env | {"TF_LOG": "OFF"} | {f"TF_LOG_{name}": "OFF" for name in loggers}
-    process = subprocess.Popen(
-        [str(binary), "-debug"], env=quiet, stdout=log.open("wb"), stderr=log.open("ab")
-    )
+    process = subprocess.Popen([str(binary), "-debug"], env=quiet, stdout=log.open("wb"), stderr=log.open("ab"))
     for _ in range(120):
-        match = re.search(
-            r"TF_REATTACH_PROVIDERS='(\{.*\})'", log.read_text(encoding="utf-8", errors="replace")
-        )
+        match = re.search(r"TF_REATTACH_PROVIDERS='(\{.*\})'", log.read_text(encoding="utf-8", errors="replace"))
         if match:
             return process, match[1]
         time.sleep(0.25)

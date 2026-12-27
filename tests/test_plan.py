@@ -62,16 +62,12 @@ def test_known_ids_after_the_first_apply() -> None:
 
 
 def test_output_of_a_module_with_an_index() -> None:
-    assert targets("vpc-module", "aws_instance.app", "subnet_id", "aws_subnet") == [
-        "module.vpc.aws_subnet.private[0]"
-    ]
+    assert targets("vpc-module", "aws_instance.app", "subnet_id", "aws_subnet") == ["module.vpc.aws_subnet.private[0]"]
 
 
 def test_element_of_a_shorter_list() -> None:
     name = "module.vpc.aws_route_table_association.private[2]"
-    assert targets("vpc-module", name, "route_table_id", "aws_route_table") == [
-        "module.vpc.aws_route_table.private[0]"
-    ]
+    assert targets("vpc-module", name, "route_table_id", "aws_route_table") == ["module.vpc.aws_route_table.private[0]"]
 
 
 def test_local_value_is_reported_as_not_known() -> None:

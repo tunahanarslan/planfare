@@ -65,9 +65,7 @@ def test_gateway_endpoint_is_free() -> None:
 
 
 def test_a_missing_disk_size_is_said() -> None:
-    assert after("cost-create", "aws_instance.small").notes == [
-        "the size of the root disk is not in the plan"
-    ]
+    assert after("cost-create", "aws_instance.small").notes == ["the size of the root disk is not in the plan"]
 
 
 def test_traffic_counts_only_when_the_usage_is_given() -> None:

@@ -50,6 +50,10 @@ class Resource:
         value = self.values.get(name)
         return default if value is None else value
 
+    def names(self, attribute: str) -> list[str]:
+        """The names that the configuration of this attribute mentions."""
+        return references(self.config.get("expressions", {}).get(attribute))
+
     def is_unknown(self, name: str) -> bool:
         """True when the value, or a part of it, is only known after apply."""
         return _contains_true(self.unknown.get(name))
@@ -95,10 +99,17 @@ class Change:
 class Graph:
     """All resources at one moment: before the change or after it."""
 
-    def __init__(self, resources: Iterable[Resource], root_config: Json | None, region: str | None) -> None:
+    def __init__(
+        self,
+        resources: Iterable[Resource],
+        root_config: Json | None = None,
+        region: str | None = None,
+        default_tags: bool = False,
+    ) -> None:
         self.resources = {resource.address: resource for resource in resources}
         self.root_config = root_config or {}
         self.region = region
+        self.default_tags = default_tags  # a provider in this plan adds tags to every resource
         self._by_type: dict[str, list[Resource]] = {}
         self._by_id: dict[str, Resource] = {}
         self._by_config: dict[tuple[tuple[Step, ...], str, str], list[Resource]] = {}
@@ -117,9 +128,7 @@ class Graph:
     def links(self, resource: Resource, attribute: str, *types: str) -> Links:
         """The resources of the given types that an attribute points at."""
         value = resource.values.get(attribute)
-        known = [
-            item for item in (value if isinstance(value, list) else [value]) if isinstance(item, str) and item
-        ]
+        known = [item for item in (value if isinstance(value, list) else [value]) if isinstance(item, str) and item]
         targets: list[Resource] = []
         incomplete = False
         for item in known:
@@ -129,44 +138,38 @@ class Graph:
             else:
                 incomplete = True
         if resource.is_unknown(attribute):
-            more = self.follow(
-                resource, _references(resource.config.get("expressions", {}).get(attribute)), types
-            )
+            more = self.follow(resource, references(resource.config.get("expressions", {}).get(attribute)), types)
             targets += more.targets
             incomplete = incomplete or more.incomplete or not more.targets
         return Links(tuple(dict.fromkeys(targets)), incomplete)
 
-    def follow(self, resource: Resource, references: list[str], types: tuple[str, ...]) -> Links:
+    def follow(self, resource: Resource, names: list[str], types: tuple[str, ...]) -> Links:
         """The resources that a list of names from the configuration stands for."""
-        return self._follow(resource.module, resource.key, resource.config, references, types, depth=0)
+        return self._follow(resource.module, resource.key, resource.config, names, types, depth=0)
 
     def _follow(
         self,
         module: tuple[Step, ...],
         key: Key,
         config: Json,
-        references: list[str],
+        names: list[str],
         types: tuple[str, ...],
         depth: int,
     ) -> Links:
         if depth > 20:
             return Links((), True)
-        by_position = any(name.startswith(("count.index", "each.")) for name in references)
+        by_position = any(name.startswith(("count.index", "each.")) for name in names)
         targets: list[Resource] = []
         incomplete = False
-        for name in _longest_only(references):
+        for name in _longest_only(names):
             head = name.split(".", 1)[0]
             if head == "var" and module:
                 found = self._variable(module, name.split(".")[1].split("[")[0], types, depth)
             elif head == "module":
                 found = self._output(module, name, types, depth)
             elif head == "each" and name.startswith("each.value"):
-                source = _references(config.get("for_each_expression"))
-                found = (
-                    self._follow(module, key, {}, [*source, "each.key"], types, depth + 1)
-                    if source
-                    else Links()
-                )
+                source = references(config.get("for_each_expression"))
+                found = self._follow(module, key, {}, [*source, "each.key"], types, depth + 1) if source else Links()
             elif head in ("local", "data"):
                 # The plan file does not say what a local value is made of.
                 found = Links((), True)
@@ -191,24 +194,22 @@ class Graph:
     def _variable(self, module: tuple[Step, ...], name: str, types: tuple[str, ...], depth: int) -> Links:
         parent = module[:-1]
         call = self._module_config(parent).get("module_calls", {}).get(module[-1].name, {})
-        references = _references(call.get("expressions", {}).get(name))
-        return self._follow(parent, module[-1].key, call, references, types, depth + 1)
+        names = references(call.get("expressions", {}).get(name))
+        return self._follow(parent, module[-1].key, call, names, types, depth + 1)
 
     def _output(self, module: tuple[Step, ...], name: str, types: tuple[str, ...], depth: int) -> Links:
         match = re.match(r"module\.([^.\[]+)(?:\[([^\]]+)\])?\.([\w-]+)", name)
         if match is None:
             return Links()
         config = self._module_config((*module, Step(match[1])))
-        references = _references(config.get("outputs", {}).get(match[3], {}).get("expression"))
+        names = references(config.get("outputs", {}).get(match[3], {}).get("expression"))
         wanted = _key(match[2])
-        steps = {
-            r.module[len(module)] for r in self.resources.values() if _inside(r.module, module, match[1])
-        }
+        steps = {r.module[len(module)] for r in self.resources.values() if _inside(r.module, module, match[1])}
         targets: list[Resource] = []
         incomplete = not steps
         for step in sorted(steps, key=lambda s: str(s.key)):
             if wanted is None or step.key == wanted:
-                found = self._follow((*module, step), None, {}, references, types, depth + 1)
+                found = self._follow((*module, step), None, {}, names, types, depth + 1)
                 targets += found.targets
                 incomplete = incomplete or found.incomplete
         return Links(tuple(targets), incomplete)
@@ -234,17 +235,13 @@ def load(path: Path) -> Plan:
     except OSError as error:
         raise PlanError(f"cannot read {path}: {error.strerror}") from error
     except (json.JSONDecodeError, UnicodeDecodeError) as error:
-        raise PlanError(
-            f"{path} is not JSON. Make it with: terraform show -json plan.tfplan > plan.json"
-        ) from error
+        raise PlanError(f"{path} is not JSON. Make it with: terraform show -json plan.tfplan > plan.json") from error
     return parse(raw)
 
 
 def parse(raw: Any) -> Plan:
     if not isinstance(raw, dict) or "format_version" not in raw or "planned_values" not in raw:
-        raise PlanError(
-            "this is not a Terraform plan. Make it with: terraform show -json plan.tfplan > plan.json"
-        )
+        raise PlanError("this is not a Terraform plan. Make it with: terraform show -json plan.tfplan > plan.json")
     if str(raw["format_version"]).split(".")[0] != "1":
         raise PlanError(f"plan format {raw['format_version']} is not supported, only 1.x")
     if raw.get("errored"):
@@ -264,7 +261,7 @@ def parse(raw: Any) -> Plan:
         changes.append(Change(item["address"], tuple(change["actions"]), before, after))
     return Plan(
         before=Graph((c.before for c in changes if c.before), None, region),
-        after=Graph((c.after for c in changes if c.after), root, region),
+        after=Graph((c.after for c in changes if c.after), root, region, _has_default_tags(raw)),
         changes=changes,
         terraform_version=raw.get("terraform_version", ""),
     )
@@ -305,7 +302,13 @@ def _provider_region(raw: Json) -> str | None:
     return region if isinstance(region, str) else None
 
 
-def _references(expression: Any) -> list[str]:
+def _has_default_tags(raw: Json) -> bool:
+    providers = raw.get("configuration", {}).get("provider_config", {}).values()
+    return any(p.get("name") == "aws" and "default_tags" in p.get("expressions", {}) for p in providers)
+
+
+def references(expression: Any) -> list[str]:
+    """Every name that an expression in the configuration mentions."""
     return list(_walk_references(expression))
 
 
@@ -325,11 +328,7 @@ def _walk_references(expression: Any) -> Iterator[str]:
 def _longest_only(references: list[str]) -> list[str]:
     """Terraform lists `a.b[0].id`, `a.b[0]` and `a.b` for one mention. Only the longest says everything."""
     unique = list(dict.fromkeys(references))
-    return [
-        name
-        for name in unique
-        if not any(o != name and o.startswith((f"{name}.", f"{name}[")) for o in unique)
-    ]
+    return [name for name in unique if not any(o != name and o.startswith((f"{name}.", f"{name}[")) for o in unique)]
 
 
 def _choose(instances: list[Resource], wanted: Key, position: Key) -> list[Resource]:

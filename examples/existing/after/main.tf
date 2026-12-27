@@ -1,4 +1,4 @@
-# The network already exists. The change adds a subnet in another zone and opens SSH.
+# The network already exists. The change adds a subnet in another zone, opens SSH and removes an unused address.
 resource "aws_vpc" "main" {
   cidr_block = "10.0.0.0/16"
 }
@@ -76,4 +76,8 @@ resource "aws_vpc_security_group_ingress_rule" "ssh" {
   from_port         = 22
   to_port           = 22
   cidr_ipv4         = "0.0.0.0/0"
+}
+
+resource "aws_eip" "spare" {
+  domain = "vpc"
 }

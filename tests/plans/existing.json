@@ -54,6 +54,19 @@
      "type": "aws_eip"
     },
     {
+     "address": "aws_eip.spare",
+     "expressions": {
+      "domain": {
+       "constant_value": "vpc"
+      }
+     },
+     "mode": "managed",
+     "name": "spare",
+     "provider_config_key": "aws",
+     "schema_version": 0,
+     "type": "aws_eip"
+    },
+    {
      "address": "aws_internet_gateway.main",
      "expressions": {
       "vpc_id": {
@@ -339,7 +352,7 @@
  "errored": false,
  "format_version": "1.2",
  "planfare_example": {
-  "digest": "9ea1036c5aba8001",
+  "digest": "4ed375e6e67998bd",
   "name": "existing"
  },
  "planned_values": {
@@ -349,7 +362,7 @@
      "address": "aws_eip.nat",
      "identity": {
       "account_id": "",
-      "id": "eipalloc-dde69ba66c5ed5186",
+      "id": "eipalloc-5943b98351f7f776e",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -363,15 +376,15 @@
      "type": "aws_eip",
      "values": {
       "address": null,
-      "allocation_id": "eipalloc-dde69ba66c5ed5186",
-      "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-dde69ba66c5ed5186",
+      "allocation_id": "eipalloc-5943b98351f7f776e",
+      "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-5943b98351f7f776e",
       "associate_with_private_ip": null,
       "association_id": "",
       "carrier_ip": "",
       "customer_owned_ip": "",
       "customer_owned_ipv4_pool": "",
       "domain": "vpc",
-      "id": "eipalloc-dde69ba66c5ed5186",
+      "id": "eipalloc-5943b98351f7f776e",
       "instance": "",
       "ipam_pool_id": "",
       "network_border_group": "",
@@ -379,8 +392,53 @@
       "private_dns": "",
       "private_ip": "",
       "ptr_record": "",
-      "public_dns": "ec2-127-8-88-87.eu-central-1.compute.amazonaws.com",
-      "public_ip": "127.8.88.87",
+      "public_dns": "ec2-127-51-103-123.eu-central-1.compute.amazonaws.com",
+      "public_ip": "127.51.103.123",
+      "public_ipv4_pool": "",
+      "region": "eu-central-1",
+      "tags": null,
+      "tags_all": {
+       "CostCenter": "demo"
+      },
+      "timeouts": null
+     }
+    },
+    {
+     "address": "aws_eip.spare",
+     "identity": {
+      "account_id": "",
+      "id": "eipalloc-9d6d8534008498b5e",
+      "region": "eu-central-1"
+     },
+     "identity_schema_version": 0,
+     "mode": "managed",
+     "name": "spare",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "sensitive_values": {
+      "tags_all": {}
+     },
+     "type": "aws_eip",
+     "values": {
+      "address": null,
+      "allocation_id": "eipalloc-9d6d8534008498b5e",
+      "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-9d6d8534008498b5e",
+      "associate_with_private_ip": null,
+      "association_id": "",
+      "carrier_ip": "",
+      "customer_owned_ip": "",
+      "customer_owned_ipv4_pool": "",
+      "domain": "vpc",
+      "id": "eipalloc-9d6d8534008498b5e",
+      "instance": "",
+      "ipam_pool_id": "",
+      "network_border_group": "",
+      "network_interface": "",
+      "private_dns": "",
+      "private_ip": "",
+      "ptr_record": "",
+      "public_dns": "ec2-127-213-193-30.eu-central-1.compute.amazonaws.com",
+      "public_ip": "127.213.193.30",
       "public_ipv4_pool": "",
       "region": "eu-central-1",
       "tags": null,
@@ -394,7 +452,7 @@
      "address": "aws_internet_gateway.main",
      "identity": {
       "account_id": "",
-      "id": "igw-e244e3597e8685f3f",
+      "id": "igw-ff4aa96a23dfa209c",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -407,8 +465,8 @@
      },
      "type": "aws_internet_gateway",
      "values": {
-      "arn": "arn:aws:ec2:eu-central-1:123456789012:internet-gateway/igw-e244e3597e8685f3f",
-      "id": "igw-e244e3597e8685f3f",
+      "arn": "arn:aws:ec2:eu-central-1:123456789012:internet-gateway/igw-ff4aa96a23dfa209c",
+      "id": "igw-ff4aa96a23dfa209c",
       "owner_id": "123456789012",
       "region": "eu-central-1",
       "tags": null,
@@ -416,14 +474,14 @@
        "CostCenter": "demo"
       },
       "timeouts": null,
-      "vpc_id": "vpc-bc7ec8a112305f10e"
+      "vpc_id": "vpc-365e925b8c1d1c0e6"
      }
     },
     {
      "address": "aws_nat_gateway.main",
      "identity": {
       "account_id": "",
-      "id": "nat-53ff3cdedc136050f",
+      "id": "nat-b9c1d96a1697cf557",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -440,14 +498,14 @@
      },
      "type": "aws_nat_gateway",
      "values": {
-      "allocation_id": "eipalloc-dde69ba66c5ed5186",
+      "allocation_id": "eipalloc-5943b98351f7f776e",
       "association_id": null,
       "auto_provision_zones": null,
       "auto_scaling_ips": null,
       "availability_mode": "",
       "availability_zone_address": [],
       "connectivity_type": "public",
-      "id": "nat-53ff3cdedc136050f",
+      "id": "nat-b9c1d96a1697cf557",
       "network_interface_id": null,
       "private_ip": null,
       "public_ip": null,
@@ -458,20 +516,20 @@
       "secondary_allocation_ids": [],
       "secondary_private_ip_address_count": null,
       "secondary_private_ip_addresses": [],
-      "subnet_id": "subnet-2509b91b0975bd142",
+      "subnet_id": "subnet-17e087caf4228acad",
       "tags": null,
       "tags_all": {
        "CostCenter": "demo"
       },
       "timeouts": null,
-      "vpc_id": "vpc-bc7ec8a112305f10e"
+      "vpc_id": "vpc-365e925b8c1d1c0e6"
      }
     },
     {
      "address": "aws_route_table.private",
      "identity": {
       "account_id": "",
-      "id": "rtb-97122aaccffd900d8",
+      "id": "rtb-f9e274e15c08ed8db",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -488,8 +546,8 @@
      },
      "type": "aws_route_table",
      "values": {
-      "arn": "arn:aws:ec2:eu-central-1:123456789012:route-table/rtb-97122aaccffd900d8",
-      "id": "rtb-97122aaccffd900d8",
+      "arn": "arn:aws:ec2:eu-central-1:123456789012:route-table/rtb-f9e274e15c08ed8db",
+      "id": "rtb-f9e274e15c08ed8db",
       "owner_id": "123456789012",
       "propagating_vgws": [],
       "region": "eu-central-1",
@@ -503,7 +561,7 @@
         "gateway_id": "",
         "ipv6_cidr_block": "",
         "local_gateway_id": "",
-        "nat_gateway_id": "nat-53ff3cdedc136050f",
+        "nat_gateway_id": "nat-b9c1d96a1697cf557",
         "network_interface_id": "",
         "odb_network_arn": "",
         "transit_gateway_id": "",
@@ -516,14 +574,14 @@
        "CostCenter": "demo"
       },
       "timeouts": null,
-      "vpc_id": "vpc-bc7ec8a112305f10e"
+      "vpc_id": "vpc-365e925b8c1d1c0e6"
      }
     },
     {
      "address": "aws_route_table_association.private_a",
      "identity": {
       "account_id": "",
-      "id": "rtbassoc-fa7c9bac097571c8f",
+      "id": "rtbassoc-90fbbd427235c0cb0",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -535,10 +593,10 @@
      "type": "aws_route_table_association",
      "values": {
       "gateway_id": "",
-      "id": "rtbassoc-fa7c9bac097571c8f",
+      "id": "rtbassoc-90fbbd427235c0cb0",
       "region": "eu-central-1",
-      "route_table_id": "rtb-97122aaccffd900d8",
-      "subnet_id": "subnet-b8e43a5590ed3019d",
+      "route_table_id": "rtb-f9e274e15c08ed8db",
+      "subnet_id": "subnet-665b5325c4a9776cd",
       "timeouts": null
      }
     },
@@ -559,7 +617,7 @@
      "values": {
       "gateway_id": null,
       "region": "eu-central-1",
-      "route_table_id": "rtb-97122aaccffd900d8",
+      "route_table_id": "rtb-f9e274e15c08ed8db",
       "timeouts": null
      }
     },
@@ -567,7 +625,7 @@
      "address": "aws_security_group.app",
      "identity": {
       "account_id": "",
-      "id": "sg-ca81e8937ab1245aa",
+      "id": "sg-276809860db188d1d",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -582,10 +640,10 @@
      },
      "type": "aws_security_group",
      "values": {
-      "arn": "arn:aws:ec2:eu-central-1:123456789012:security-group/sg-ca81e8937ab1245aa",
+      "arn": "arn:aws:ec2:eu-central-1:123456789012:security-group/sg-276809860db188d1d",
       "description": "Managed by Terraform",
       "egress": [],
-      "id": "sg-ca81e8937ab1245aa",
+      "id": "sg-276809860db188d1d",
       "ingress": [],
       "name": "app",
       "name_prefix": "",
@@ -597,14 +655,14 @@
        "CostCenter": "demo"
       },
       "timeouts": null,
-      "vpc_id": "vpc-bc7ec8a112305f10e"
+      "vpc_id": "vpc-365e925b8c1d1c0e6"
      }
     },
     {
      "address": "aws_subnet.private_a",
      "identity": {
       "account_id": "",
-      "id": "subnet-b8e43a5590ed3019d",
+      "id": "subnet-665b5325c4a9776cd",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -617,7 +675,7 @@
      },
      "type": "aws_subnet",
      "values": {
-      "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-b8e43a5590ed3019d",
+      "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-665b5325c4a9776cd",
       "assign_ipv6_address_on_creation": false,
       "availability_zone": "eu-central-1a",
       "availability_zone_id": "euc1-az1",
@@ -627,7 +685,7 @@
       "enable_lni_at_device_index": 0,
       "enable_resource_name_dns_a_record_on_launch": false,
       "enable_resource_name_dns_aaaa_record_on_launch": false,
-      "id": "subnet-b8e43a5590ed3019d",
+      "id": "subnet-665b5325c4a9776cd",
       "ipv4_ipam_pool_id": null,
       "ipv4_netmask_length": null,
       "ipv6_cidr_block": "",
@@ -647,7 +705,7 @@
        "CostCenter": "demo"
       },
       "timeouts": null,
-      "vpc_id": "vpc-bc7ec8a112305f10e"
+      "vpc_id": "vpc-365e925b8c1d1c0e6"
      }
     },
     {
@@ -689,14 +747,14 @@
        "CostCenter": "demo"
       },
       "timeouts": null,
-      "vpc_id": "vpc-bc7ec8a112305f10e"
+      "vpc_id": "vpc-365e925b8c1d1c0e6"
      }
     },
     {
      "address": "aws_subnet.public",
      "identity": {
       "account_id": "",
-      "id": "subnet-2509b91b0975bd142",
+      "id": "subnet-17e087caf4228acad",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -709,7 +767,7 @@
      },
      "type": "aws_subnet",
      "values": {
-      "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-2509b91b0975bd142",
+      "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-17e087caf4228acad",
       "assign_ipv6_address_on_creation": false,
       "availability_zone": "eu-central-1a",
       "availability_zone_id": "euc1-az1",
@@ -719,7 +777,7 @@
       "enable_lni_at_device_index": 0,
       "enable_resource_name_dns_a_record_on_launch": false,
       "enable_resource_name_dns_aaaa_record_on_launch": false,
-      "id": "subnet-2509b91b0975bd142",
+      "id": "subnet-17e087caf4228acad",
       "ipv4_ipam_pool_id": null,
       "ipv4_netmask_length": null,
       "ipv6_cidr_block": "",
@@ -739,14 +797,14 @@
        "CostCenter": "demo"
       },
       "timeouts": null,
-      "vpc_id": "vpc-bc7ec8a112305f10e"
+      "vpc_id": "vpc-365e925b8c1d1c0e6"
      }
     },
     {
      "address": "aws_vpc.main",
      "identity": {
       "account_id": "",
-      "id": "vpc-bc7ec8a112305f10e",
+      "id": "vpc-365e925b8c1d1c0e6",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -760,17 +818,17 @@
      },
      "type": "aws_vpc",
      "values": {
-      "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc/vpc-bc7ec8a112305f10e",
+      "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc/vpc-365e925b8c1d1c0e6",
       "assign_generated_ipv6_cidr_block": false,
       "cidr_block": "10.0.0.0/16",
-      "default_network_acl_id": "acl-0588176aaadb62f3c",
-      "default_route_table_id": "rtb-1670ba3a605914fb0",
-      "default_security_group_id": "sg-fd3ebf45415169903",
+      "default_network_acl_id": "acl-a98a9b1bf356a0c8a",
+      "default_route_table_id": "rtb-49bc9f5a3ad5d1573",
+      "default_security_group_id": "sg-a818ef941b4d30b22",
       "dhcp_options_id": "default",
       "enable_dns_hostnames": false,
       "enable_dns_support": true,
       "enable_network_address_usage_metrics": false,
-      "id": "vpc-bc7ec8a112305f10e",
+      "id": "vpc-365e925b8c1d1c0e6",
       "instance_tenancy": "default",
       "ipv4_ipam_pool_id": null,
       "ipv4_netmask_length": null,
@@ -779,7 +837,7 @@
       "ipv6_cidr_block_network_border_group": "",
       "ipv6_ipam_pool_id": "",
       "ipv6_netmask_length": 0,
-      "main_route_table_id": "rtb-1670ba3a605914fb0",
+      "main_route_table_id": "rtb-49bc9f5a3ad5d1573",
       "network_firewall_association": [],
       "owner_id": "123456789012",
       "region": "eu-central-1",
@@ -793,7 +851,7 @@
      "address": "aws_vpc_endpoint.dynamodb",
      "identity": {
       "account_id": "",
-      "id": "vpce-8a12b7e985189ec71",
+      "id": "vpce-a31197e73ca2ccdf7",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -816,23 +874,23 @@
      },
      "type": "aws_vpc_endpoint",
      "values": {
-      "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-8a12b7e985189ec71",
+      "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-a31197e73ca2ccdf7",
       "auto_accept": null,
       "cidr_blocks": [],
       "dns_entry": [],
       "dns_options": [],
-      "id": "vpce-8a12b7e985189ec71",
+      "id": "vpce-a31197e73ca2ccdf7",
       "ip_address_type": "",
       "network_interface_ids": [],
       "owner_id": "123456789012",
       "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"*\"}],\"Version\":\"2008-10-17\"}",
-      "prefix_list_id": "pl-50edc84f627293f93",
+      "prefix_list_id": "pl-e15758e367c617756",
       "private_dns_enabled": false,
       "region": "eu-central-1",
       "requester_managed": false,
       "resource_configuration_arn": "",
       "route_table_ids": [
-       "rtb-97122aaccffd900d8"
+       "rtb-f9e274e15c08ed8db"
       ],
       "security_group_ids": [],
       "service_name": "com.amazonaws.eu-central-1.dynamodb",
@@ -847,14 +905,14 @@
       },
       "timeouts": null,
       "vpc_endpoint_type": "Gateway",
-      "vpc_id": "vpc-bc7ec8a112305f10e"
+      "vpc_id": "vpc-365e925b8c1d1c0e6"
      }
     },
     {
      "address": "aws_vpc_endpoint.s3",
      "identity": {
       "account_id": "",
-      "id": "vpce-a16cdb71205e31e30",
+      "id": "vpce-bb45ae849b63ab27b",
       "region": "eu-central-1"
      },
      "identity_schema_version": 0,
@@ -877,23 +935,23 @@
      },
      "type": "aws_vpc_endpoint",
      "values": {
-      "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-a16cdb71205e31e30",
+      "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-bb45ae849b63ab27b",
       "auto_accept": null,
       "cidr_blocks": [],
       "dns_entry": [],
       "dns_options": [],
-      "id": "vpce-a16cdb71205e31e30",
+      "id": "vpce-bb45ae849b63ab27b",
       "ip_address_type": "",
       "network_interface_ids": [],
       "owner_id": "123456789012",
       "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"*\"}],\"Version\":\"2008-10-17\"}",
-      "prefix_list_id": "pl-df9dd01c6f644622f",
+      "prefix_list_id": "pl-6c4611647f2a319bb",
       "private_dns_enabled": false,
       "region": "eu-central-1",
       "requester_managed": false,
       "resource_configuration_arn": "",
       "route_table_ids": [
-       "rtb-97122aaccffd900d8"
+       "rtb-f9e274e15c08ed8db"
       ],
       "security_group_ids": [],
       "service_name": "com.amazonaws.eu-central-1.s3",
@@ -908,7 +966,7 @@
       },
       "timeouts": null,
       "vpc_endpoint_type": "Gateway",
-      "vpc_id": "vpc-bc7ec8a112305f10e"
+      "vpc_id": "vpc-365e925b8c1d1c0e6"
      }
     },
     {
@@ -930,7 +988,7 @@
       "prefix_list_id": null,
       "referenced_security_group_id": null,
       "region": "eu-central-1",
-      "security_group_id": "sg-ca81e8937ab1245aa",
+      "security_group_id": "sg-276809860db188d1d",
       "tags": null,
       "tags_all": {
        "CostCenter": "demo"
@@ -951,7 +1009,7 @@
       "address": "aws_eip.nat",
       "identity": {
        "account_id": "",
-       "id": "eipalloc-dde69ba66c5ed5186",
+       "id": "eipalloc-5943b98351f7f776e",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -965,15 +1023,15 @@
       "type": "aws_eip",
       "values": {
        "address": null,
-       "allocation_id": "eipalloc-dde69ba66c5ed5186",
-       "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-dde69ba66c5ed5186",
+       "allocation_id": "eipalloc-5943b98351f7f776e",
+       "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-5943b98351f7f776e",
        "associate_with_private_ip": null,
        "association_id": "",
        "carrier_ip": "",
        "customer_owned_ip": "",
        "customer_owned_ipv4_pool": "",
        "domain": "vpc",
-       "id": "eipalloc-dde69ba66c5ed5186",
+       "id": "eipalloc-5943b98351f7f776e",
        "instance": "",
        "ipam_pool_id": "",
        "network_border_group": "",
@@ -981,8 +1039,98 @@
        "private_dns": "",
        "private_ip": "",
        "ptr_record": "",
-       "public_dns": "ec2-127-8-88-87.eu-central-1.compute.amazonaws.com",
-       "public_ip": "127.8.88.87",
+       "public_dns": "ec2-127-51-103-123.eu-central-1.compute.amazonaws.com",
+       "public_ip": "127.51.103.123",
+       "public_ipv4_pool": "",
+       "region": "eu-central-1",
+       "tags": null,
+       "tags_all": {
+        "CostCenter": "demo"
+       },
+       "timeouts": null
+      }
+     },
+     {
+      "address": "aws_eip.old",
+      "identity": {
+       "account_id": "",
+       "id": "eipalloc-7cf79b556edc04c07",
+       "region": "eu-central-1"
+      },
+      "identity_schema_version": 0,
+      "mode": "managed",
+      "name": "old",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "schema_version": 0,
+      "sensitive_values": {
+       "tags_all": {}
+      },
+      "type": "aws_eip",
+      "values": {
+       "address": null,
+       "allocation_id": "eipalloc-7cf79b556edc04c07",
+       "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-7cf79b556edc04c07",
+       "associate_with_private_ip": null,
+       "association_id": "",
+       "carrier_ip": "",
+       "customer_owned_ip": "",
+       "customer_owned_ipv4_pool": "",
+       "domain": "vpc",
+       "id": "eipalloc-7cf79b556edc04c07",
+       "instance": "",
+       "ipam_pool_id": "",
+       "network_border_group": "",
+       "network_interface": "",
+       "private_dns": "",
+       "private_ip": "",
+       "ptr_record": "",
+       "public_dns": "ec2-127-148-113-113.eu-central-1.compute.amazonaws.com",
+       "public_ip": "127.148.113.113",
+       "public_ipv4_pool": "",
+       "region": "eu-central-1",
+       "tags": null,
+       "tags_all": {
+        "CostCenter": "demo"
+       },
+       "timeouts": null
+      }
+     },
+     {
+      "address": "aws_eip.spare",
+      "identity": {
+       "account_id": "",
+       "id": "eipalloc-9d6d8534008498b5e",
+       "region": "eu-central-1"
+      },
+      "identity_schema_version": 0,
+      "mode": "managed",
+      "name": "spare",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "schema_version": 0,
+      "sensitive_values": {
+       "tags_all": {}
+      },
+      "type": "aws_eip",
+      "values": {
+       "address": null,
+       "allocation_id": "eipalloc-9d6d8534008498b5e",
+       "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-9d6d8534008498b5e",
+       "associate_with_private_ip": null,
+       "association_id": "",
+       "carrier_ip": "",
+       "customer_owned_ip": "",
+       "customer_owned_ipv4_pool": "",
+       "domain": "vpc",
+       "id": "eipalloc-9d6d8534008498b5e",
+       "instance": "",
+       "ipam_pool_id": "",
+       "network_border_group": "",
+       "network_interface": "",
+       "private_dns": "",
+       "private_ip": "",
+       "ptr_record": "",
+       "public_dns": "ec2-127-213-193-30.eu-central-1.compute.amazonaws.com",
+       "public_ip": "127.213.193.30",
        "public_ipv4_pool": "",
        "region": "eu-central-1",
        "tags": null,
@@ -999,7 +1147,7 @@
       ],
       "identity": {
        "account_id": "",
-       "id": "igw-e244e3597e8685f3f",
+       "id": "igw-ff4aa96a23dfa209c",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1012,8 +1160,8 @@
       },
       "type": "aws_internet_gateway",
       "values": {
-       "arn": "arn:aws:ec2:eu-central-1:123456789012:internet-gateway/igw-e244e3597e8685f3f",
-       "id": "igw-e244e3597e8685f3f",
+       "arn": "arn:aws:ec2:eu-central-1:123456789012:internet-gateway/igw-ff4aa96a23dfa209c",
+       "id": "igw-ff4aa96a23dfa209c",
        "owner_id": "123456789012",
        "region": "eu-central-1",
        "tags": null,
@@ -1021,7 +1169,7 @@
         "CostCenter": "demo"
        },
        "timeouts": null,
-       "vpc_id": "vpc-bc7ec8a112305f10e"
+       "vpc_id": "vpc-365e925b8c1d1c0e6"
       }
      },
      {
@@ -1033,7 +1181,7 @@
       ],
       "identity": {
        "account_id": "",
-       "id": "nat-53ff3cdedc136050f",
+       "id": "nat-b9c1d96a1697cf557",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1050,14 +1198,14 @@
       },
       "type": "aws_nat_gateway",
       "values": {
-       "allocation_id": "eipalloc-dde69ba66c5ed5186",
+       "allocation_id": "eipalloc-5943b98351f7f776e",
        "association_id": null,
        "auto_provision_zones": null,
        "auto_scaling_ips": null,
        "availability_mode": "",
        "availability_zone_address": [],
        "connectivity_type": "public",
-       "id": "nat-53ff3cdedc136050f",
+       "id": "nat-b9c1d96a1697cf557",
        "network_interface_id": null,
        "private_ip": null,
        "public_ip": null,
@@ -1068,13 +1216,13 @@
        "secondary_allocation_ids": [],
        "secondary_private_ip_address_count": null,
        "secondary_private_ip_addresses": [],
-       "subnet_id": "subnet-2509b91b0975bd142",
+       "subnet_id": "subnet-17e087caf4228acad",
        "tags": null,
        "tags_all": {
         "CostCenter": "demo"
        },
        "timeouts": null,
-       "vpc_id": "vpc-bc7ec8a112305f10e"
+       "vpc_id": "vpc-365e925b8c1d1c0e6"
       }
      },
      {
@@ -1087,7 +1235,7 @@
       ],
       "identity": {
        "account_id": "",
-       "id": "rtb-97122aaccffd900d8",
+       "id": "rtb-f9e274e15c08ed8db",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1104,8 +1252,8 @@
       },
       "type": "aws_route_table",
       "values": {
-       "arn": "arn:aws:ec2:eu-central-1:123456789012:route-table/rtb-97122aaccffd900d8",
-       "id": "rtb-97122aaccffd900d8",
+       "arn": "arn:aws:ec2:eu-central-1:123456789012:route-table/rtb-f9e274e15c08ed8db",
+       "id": "rtb-f9e274e15c08ed8db",
        "owner_id": "123456789012",
        "propagating_vgws": [],
        "region": "eu-central-1",
@@ -1119,7 +1267,7 @@
          "gateway_id": "",
          "ipv6_cidr_block": "",
          "local_gateway_id": "",
-         "nat_gateway_id": "nat-53ff3cdedc136050f",
+         "nat_gateway_id": "nat-b9c1d96a1697cf557",
          "network_interface_id": "",
          "odb_network_arn": "",
          "transit_gateway_id": "",
@@ -1132,7 +1280,7 @@
         "CostCenter": "demo"
        },
        "timeouts": null,
-       "vpc_id": "vpc-bc7ec8a112305f10e"
+       "vpc_id": "vpc-365e925b8c1d1c0e6"
       }
      },
      {
@@ -1147,7 +1295,7 @@
       ],
       "identity": {
        "account_id": "",
-       "id": "rtbassoc-fa7c9bac097571c8f",
+       "id": "rtbassoc-90fbbd427235c0cb0",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1159,10 +1307,10 @@
       "type": "aws_route_table_association",
       "values": {
        "gateway_id": "",
-       "id": "rtbassoc-fa7c9bac097571c8f",
+       "id": "rtbassoc-90fbbd427235c0cb0",
        "region": "eu-central-1",
-       "route_table_id": "rtb-97122aaccffd900d8",
-       "subnet_id": "subnet-b8e43a5590ed3019d",
+       "route_table_id": "rtb-f9e274e15c08ed8db",
+       "subnet_id": "subnet-665b5325c4a9776cd",
        "timeouts": null
       }
      },
@@ -1173,7 +1321,7 @@
       ],
       "identity": {
        "account_id": "",
-       "id": "sg-ca81e8937ab1245aa",
+       "id": "sg-276809860db188d1d",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1188,10 +1336,10 @@
       },
       "type": "aws_security_group",
       "values": {
-       "arn": "arn:aws:ec2:eu-central-1:123456789012:security-group/sg-ca81e8937ab1245aa",
+       "arn": "arn:aws:ec2:eu-central-1:123456789012:security-group/sg-276809860db188d1d",
        "description": "Managed by Terraform",
        "egress": [],
-       "id": "sg-ca81e8937ab1245aa",
+       "id": "sg-276809860db188d1d",
        "ingress": [],
        "name": "app",
        "name_prefix": "",
@@ -1203,7 +1351,7 @@
         "CostCenter": "demo"
        },
        "timeouts": null,
-       "vpc_id": "vpc-bc7ec8a112305f10e"
+       "vpc_id": "vpc-365e925b8c1d1c0e6"
       }
      },
      {
@@ -1213,7 +1361,7 @@
       ],
       "identity": {
        "account_id": "",
-       "id": "subnet-b8e43a5590ed3019d",
+       "id": "subnet-665b5325c4a9776cd",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1226,7 +1374,7 @@
       },
       "type": "aws_subnet",
       "values": {
-       "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-b8e43a5590ed3019d",
+       "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-665b5325c4a9776cd",
        "assign_ipv6_address_on_creation": false,
        "availability_zone": "eu-central-1a",
        "availability_zone_id": "euc1-az1",
@@ -1236,7 +1384,7 @@
        "enable_lni_at_device_index": 0,
        "enable_resource_name_dns_a_record_on_launch": false,
        "enable_resource_name_dns_aaaa_record_on_launch": false,
-       "id": "subnet-b8e43a5590ed3019d",
+       "id": "subnet-665b5325c4a9776cd",
        "ipv4_ipam_pool_id": null,
        "ipv4_netmask_length": null,
        "ipv6_cidr_block": "",
@@ -1256,7 +1404,7 @@
         "CostCenter": "demo"
        },
        "timeouts": null,
-       "vpc_id": "vpc-bc7ec8a112305f10e"
+       "vpc_id": "vpc-365e925b8c1d1c0e6"
       }
      },
      {
@@ -1266,7 +1414,7 @@
       ],
       "identity": {
        "account_id": "",
-       "id": "subnet-2509b91b0975bd142",
+       "id": "subnet-17e087caf4228acad",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1279,7 +1427,7 @@
       },
       "type": "aws_subnet",
       "values": {
-       "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-2509b91b0975bd142",
+       "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-17e087caf4228acad",
        "assign_ipv6_address_on_creation": false,
        "availability_zone": "eu-central-1a",
        "availability_zone_id": "euc1-az1",
@@ -1289,7 +1437,7 @@
        "enable_lni_at_device_index": 0,
        "enable_resource_name_dns_a_record_on_launch": false,
        "enable_resource_name_dns_aaaa_record_on_launch": false,
-       "id": "subnet-2509b91b0975bd142",
+       "id": "subnet-17e087caf4228acad",
        "ipv4_ipam_pool_id": null,
        "ipv4_netmask_length": null,
        "ipv6_cidr_block": "",
@@ -1309,14 +1457,14 @@
         "CostCenter": "demo"
        },
        "timeouts": null,
-       "vpc_id": "vpc-bc7ec8a112305f10e"
+       "vpc_id": "vpc-365e925b8c1d1c0e6"
       }
      },
      {
       "address": "aws_vpc.main",
       "identity": {
        "account_id": "",
-       "id": "vpc-bc7ec8a112305f10e",
+       "id": "vpc-365e925b8c1d1c0e6",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1330,17 +1478,17 @@
       },
       "type": "aws_vpc",
       "values": {
-       "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc/vpc-bc7ec8a112305f10e",
+       "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc/vpc-365e925b8c1d1c0e6",
        "assign_generated_ipv6_cidr_block": false,
        "cidr_block": "10.0.0.0/16",
-       "default_network_acl_id": "acl-0588176aaadb62f3c",
-       "default_route_table_id": "rtb-1670ba3a605914fb0",
-       "default_security_group_id": "sg-fd3ebf45415169903",
+       "default_network_acl_id": "acl-a98a9b1bf356a0c8a",
+       "default_route_table_id": "rtb-49bc9f5a3ad5d1573",
+       "default_security_group_id": "sg-a818ef941b4d30b22",
        "dhcp_options_id": "default",
        "enable_dns_hostnames": false,
        "enable_dns_support": true,
        "enable_network_address_usage_metrics": false,
-       "id": "vpc-bc7ec8a112305f10e",
+       "id": "vpc-365e925b8c1d1c0e6",
        "instance_tenancy": "default",
        "ipv4_ipam_pool_id": null,
        "ipv4_netmask_length": null,
@@ -1349,7 +1497,7 @@
        "ipv6_cidr_block_network_border_group": "",
        "ipv6_ipam_pool_id": "",
        "ipv6_netmask_length": 0,
-       "main_route_table_id": "rtb-1670ba3a605914fb0",
+       "main_route_table_id": "rtb-49bc9f5a3ad5d1573",
        "network_firewall_association": [],
        "owner_id": "123456789012",
        "region": "eu-central-1",
@@ -1370,7 +1518,7 @@
       ],
       "identity": {
        "account_id": "",
-       "id": "vpce-8a12b7e985189ec71",
+       "id": "vpce-a31197e73ca2ccdf7",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1393,23 +1541,23 @@
       },
       "type": "aws_vpc_endpoint",
       "values": {
-       "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-8a12b7e985189ec71",
+       "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-a31197e73ca2ccdf7",
        "auto_accept": null,
        "cidr_blocks": [],
        "dns_entry": [],
        "dns_options": [],
-       "id": "vpce-8a12b7e985189ec71",
+       "id": "vpce-a31197e73ca2ccdf7",
        "ip_address_type": "",
        "network_interface_ids": [],
        "owner_id": "123456789012",
        "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"*\"}],\"Version\":\"2008-10-17\"}",
-       "prefix_list_id": "pl-50edc84f627293f93",
+       "prefix_list_id": "pl-e15758e367c617756",
        "private_dns_enabled": false,
        "region": "eu-central-1",
        "requester_managed": false,
        "resource_configuration_arn": "",
        "route_table_ids": [
-        "rtb-97122aaccffd900d8"
+        "rtb-f9e274e15c08ed8db"
        ],
        "security_group_ids": [],
        "service_name": "com.amazonaws.eu-central-1.dynamodb",
@@ -1424,7 +1572,7 @@
        },
        "timeouts": null,
        "vpc_endpoint_type": "Gateway",
-       "vpc_id": "vpc-bc7ec8a112305f10e"
+       "vpc_id": "vpc-365e925b8c1d1c0e6"
       }
      },
      {
@@ -1438,7 +1586,7 @@
       ],
       "identity": {
        "account_id": "",
-       "id": "vpce-a16cdb71205e31e30",
+       "id": "vpce-bb45ae849b63ab27b",
        "region": "eu-central-1"
       },
       "identity_schema_version": 0,
@@ -1461,23 +1609,23 @@
       },
       "type": "aws_vpc_endpoint",
       "values": {
-       "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-a16cdb71205e31e30",
+       "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-bb45ae849b63ab27b",
        "auto_accept": null,
        "cidr_blocks": [],
        "dns_entry": [],
        "dns_options": [],
-       "id": "vpce-a16cdb71205e31e30",
+       "id": "vpce-bb45ae849b63ab27b",
        "ip_address_type": "",
        "network_interface_ids": [],
        "owner_id": "123456789012",
        "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"*\"}],\"Version\":\"2008-10-17\"}",
-       "prefix_list_id": "pl-df9dd01c6f644622f",
+       "prefix_list_id": "pl-6c4611647f2a319bb",
        "private_dns_enabled": false,
        "region": "eu-central-1",
        "requester_managed": false,
        "resource_configuration_arn": "",
        "route_table_ids": [
-        "rtb-97122aaccffd900d8"
+        "rtb-f9e274e15c08ed8db"
        ],
        "security_group_ids": [],
        "service_name": "com.amazonaws.eu-central-1.s3",
@@ -1492,7 +1640,7 @@
        },
        "timeouts": null,
        "vpc_endpoint_type": "Gateway",
-       "vpc_id": "vpc-bc7ec8a112305f10e"
+       "vpc_id": "vpc-365e925b8c1d1c0e6"
       }
      }
     ]
@@ -1508,15 +1656,15 @@
     ],
     "after": {
      "address": null,
-     "allocation_id": "eipalloc-dde69ba66c5ed5186",
-     "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-dde69ba66c5ed5186",
+     "allocation_id": "eipalloc-5943b98351f7f776e",
+     "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-5943b98351f7f776e",
      "associate_with_private_ip": null,
      "association_id": "",
      "carrier_ip": "",
      "customer_owned_ip": "",
      "customer_owned_ipv4_pool": "",
      "domain": "vpc",
-     "id": "eipalloc-dde69ba66c5ed5186",
+     "id": "eipalloc-5943b98351f7f776e",
      "instance": "",
      "ipam_pool_id": "",
      "network_border_group": "",
@@ -1524,8 +1672,8 @@
      "private_dns": "",
      "private_ip": "",
      "ptr_record": "",
-     "public_dns": "ec2-127-8-88-87.eu-central-1.compute.amazonaws.com",
-     "public_ip": "127.8.88.87",
+     "public_dns": "ec2-127-51-103-123.eu-central-1.compute.amazonaws.com",
+     "public_ip": "127.51.103.123",
      "public_ipv4_pool": "",
      "region": "eu-central-1",
      "tags": null,
@@ -1536,7 +1684,7 @@
     },
     "after_identity": {
      "account_id": "",
-     "id": "eipalloc-dde69ba66c5ed5186",
+     "id": "eipalloc-5943b98351f7f776e",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -1545,15 +1693,15 @@
     "after_unknown": {},
     "before": {
      "address": null,
-     "allocation_id": "eipalloc-dde69ba66c5ed5186",
-     "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-dde69ba66c5ed5186",
+     "allocation_id": "eipalloc-5943b98351f7f776e",
+     "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-5943b98351f7f776e",
      "associate_with_private_ip": null,
      "association_id": "",
      "carrier_ip": "",
      "customer_owned_ip": "",
      "customer_owned_ipv4_pool": "",
      "domain": "vpc",
-     "id": "eipalloc-dde69ba66c5ed5186",
+     "id": "eipalloc-5943b98351f7f776e",
      "instance": "",
      "ipam_pool_id": "",
      "network_border_group": "",
@@ -1561,8 +1709,8 @@
      "private_dns": "",
      "private_ip": "",
      "ptr_record": "",
-     "public_dns": "ec2-127-8-88-87.eu-central-1.compute.amazonaws.com",
-     "public_ip": "127.8.88.87",
+     "public_dns": "ec2-127-51-103-123.eu-central-1.compute.amazonaws.com",
+     "public_ip": "127.51.103.123",
      "public_ipv4_pool": "",
      "region": "eu-central-1",
      "tags": null,
@@ -1573,7 +1721,7 @@
     },
     "before_identity": {
      "account_id": "",
-     "id": "eipalloc-dde69ba66c5ed5186",
+     "id": "eipalloc-5943b98351f7f776e",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -1586,26 +1734,94 @@
    "type": "aws_eip"
   },
   {
-   "address": "aws_internet_gateway.main",
+   "action_reason": "delete_because_no_resource_config",
+   "address": "aws_eip.old",
    "change": {
     "actions": [
-     "no-op"
+     "delete"
     ],
-    "after": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:internet-gateway/igw-e244e3597e8685f3f",
-     "id": "igw-e244e3597e8685f3f",
-     "owner_id": "123456789012",
+    "after": null,
+    "after_sensitive": false,
+    "after_unknown": {},
+    "before": {
+     "address": null,
+     "allocation_id": "eipalloc-7cf79b556edc04c07",
+     "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-7cf79b556edc04c07",
+     "associate_with_private_ip": null,
+     "association_id": "",
+     "carrier_ip": "",
+     "customer_owned_ip": "",
+     "customer_owned_ipv4_pool": "",
+     "domain": "vpc",
+     "id": "eipalloc-7cf79b556edc04c07",
+     "instance": "",
+     "ipam_pool_id": "",
+     "network_border_group": "",
+     "network_interface": "",
+     "private_dns": "",
+     "private_ip": "",
+     "ptr_record": "",
+     "public_dns": "ec2-127-148-113-113.eu-central-1.compute.amazonaws.com",
+     "public_ip": "127.148.113.113",
+     "public_ipv4_pool": "",
      "region": "eu-central-1",
      "tags": null,
      "tags_all": {
       "CostCenter": "demo"
      },
-     "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "timeouts": null
+    },
+    "before_identity": {
+     "account_id": "",
+     "id": "eipalloc-7cf79b556edc04c07",
+     "region": "eu-central-1"
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "mode": "managed",
+   "name": "old",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_eip"
+  },
+  {
+   "address": "aws_eip.spare",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "address": null,
+     "allocation_id": "eipalloc-9d6d8534008498b5e",
+     "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-9d6d8534008498b5e",
+     "associate_with_private_ip": null,
+     "association_id": "",
+     "carrier_ip": "",
+     "customer_owned_ip": "",
+     "customer_owned_ipv4_pool": "",
+     "domain": "vpc",
+     "id": "eipalloc-9d6d8534008498b5e",
+     "instance": "",
+     "ipam_pool_id": "",
+     "network_border_group": "",
+     "network_interface": "",
+     "private_dns": "",
+     "private_ip": "",
+     "ptr_record": "",
+     "public_dns": "ec2-127-213-193-30.eu-central-1.compute.amazonaws.com",
+     "public_ip": "127.213.193.30",
+     "public_ipv4_pool": "",
+     "region": "eu-central-1",
+     "tags": null,
+     "tags_all": {
+      "CostCenter": "demo"
+     },
+     "timeouts": null
     },
     "after_identity": {
      "account_id": "",
-     "id": "igw-e244e3597e8685f3f",
+     "id": "eipalloc-9d6d8534008498b5e",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -1613,8 +1829,56 @@
     },
     "after_unknown": {},
     "before": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:internet-gateway/igw-e244e3597e8685f3f",
-     "id": "igw-e244e3597e8685f3f",
+     "address": null,
+     "allocation_id": "eipalloc-9d6d8534008498b5e",
+     "arn": "arn:aws:ec2:eu-central-1::elastic-ip/eipalloc-9d6d8534008498b5e",
+     "associate_with_private_ip": null,
+     "association_id": "",
+     "carrier_ip": "",
+     "customer_owned_ip": "",
+     "customer_owned_ipv4_pool": "",
+     "domain": "vpc",
+     "id": "eipalloc-9d6d8534008498b5e",
+     "instance": "",
+     "ipam_pool_id": "",
+     "network_border_group": "",
+     "network_interface": "",
+     "private_dns": "",
+     "private_ip": "",
+     "ptr_record": "",
+     "public_dns": "ec2-127-213-193-30.eu-central-1.compute.amazonaws.com",
+     "public_ip": "127.213.193.30",
+     "public_ipv4_pool": "",
+     "region": "eu-central-1",
+     "tags": null,
+     "tags_all": {
+      "CostCenter": "demo"
+     },
+     "timeouts": null
+    },
+    "before_identity": {
+     "account_id": "",
+     "id": "eipalloc-9d6d8534008498b5e",
+     "region": "eu-central-1"
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "mode": "managed",
+   "name": "spare",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_eip"
+  },
+  {
+   "address": "aws_internet_gateway.main",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:internet-gateway/igw-ff4aa96a23dfa209c",
+     "id": "igw-ff4aa96a23dfa209c",
      "owner_id": "123456789012",
      "region": "eu-central-1",
      "tags": null,
@@ -1622,11 +1886,32 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
+    },
+    "after_identity": {
+     "account_id": "",
+     "id": "igw-ff4aa96a23dfa209c",
+     "region": "eu-central-1"
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:internet-gateway/igw-ff4aa96a23dfa209c",
+     "id": "igw-ff4aa96a23dfa209c",
+     "owner_id": "123456789012",
+     "region": "eu-central-1",
+     "tags": null,
+     "tags_all": {
+      "CostCenter": "demo"
+     },
+     "timeouts": null,
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "before_identity": {
      "account_id": "",
-     "id": "igw-e244e3597e8685f3f",
+     "id": "igw-ff4aa96a23dfa209c",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -1645,14 +1930,14 @@
      "no-op"
     ],
     "after": {
-     "allocation_id": "eipalloc-dde69ba66c5ed5186",
+     "allocation_id": "eipalloc-5943b98351f7f776e",
      "association_id": null,
      "auto_provision_zones": null,
      "auto_scaling_ips": null,
      "availability_mode": "",
      "availability_zone_address": [],
      "connectivity_type": "public",
-     "id": "nat-53ff3cdedc136050f",
+     "id": "nat-b9c1d96a1697cf557",
      "network_interface_id": null,
      "private_ip": null,
      "public_ip": null,
@@ -1663,17 +1948,17 @@
      "secondary_allocation_ids": [],
      "secondary_private_ip_address_count": null,
      "secondary_private_ip_addresses": [],
-     "subnet_id": "subnet-2509b91b0975bd142",
+     "subnet_id": "subnet-17e087caf4228acad",
      "tags": null,
      "tags_all": {
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "after_identity": {
      "account_id": "",
-     "id": "nat-53ff3cdedc136050f",
+     "id": "nat-b9c1d96a1697cf557",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -1685,14 +1970,14 @@
     },
     "after_unknown": {},
     "before": {
-     "allocation_id": "eipalloc-dde69ba66c5ed5186",
+     "allocation_id": "eipalloc-5943b98351f7f776e",
      "association_id": null,
      "auto_provision_zones": null,
      "auto_scaling_ips": null,
      "availability_mode": "",
      "availability_zone_address": [],
      "connectivity_type": "public",
-     "id": "nat-53ff3cdedc136050f",
+     "id": "nat-b9c1d96a1697cf557",
      "network_interface_id": null,
      "private_ip": null,
      "public_ip": null,
@@ -1703,17 +1988,17 @@
      "secondary_allocation_ids": [],
      "secondary_private_ip_address_count": null,
      "secondary_private_ip_addresses": [],
-     "subnet_id": "subnet-2509b91b0975bd142",
+     "subnet_id": "subnet-17e087caf4228acad",
      "tags": null,
      "tags_all": {
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "before_identity": {
      "account_id": "",
-     "id": "nat-53ff3cdedc136050f",
+     "id": "nat-b9c1d96a1697cf557",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -1736,8 +2021,8 @@
      "no-op"
     ],
     "after": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:route-table/rtb-97122aaccffd900d8",
-     "id": "rtb-97122aaccffd900d8",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:route-table/rtb-f9e274e15c08ed8db",
+     "id": "rtb-f9e274e15c08ed8db",
      "owner_id": "123456789012",
      "propagating_vgws": [],
      "region": "eu-central-1",
@@ -1751,7 +2036,7 @@
        "gateway_id": "",
        "ipv6_cidr_block": "",
        "local_gateway_id": "",
-       "nat_gateway_id": "nat-53ff3cdedc136050f",
+       "nat_gateway_id": "nat-b9c1d96a1697cf557",
        "network_interface_id": "",
        "odb_network_arn": "",
        "transit_gateway_id": "",
@@ -1764,11 +2049,11 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "after_identity": {
      "account_id": "",
-     "id": "rtb-97122aaccffd900d8",
+     "id": "rtb-f9e274e15c08ed8db",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -1780,8 +2065,8 @@
     },
     "after_unknown": {},
     "before": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:route-table/rtb-97122aaccffd900d8",
-     "id": "rtb-97122aaccffd900d8",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:route-table/rtb-f9e274e15c08ed8db",
+     "id": "rtb-f9e274e15c08ed8db",
      "owner_id": "123456789012",
      "propagating_vgws": [],
      "region": "eu-central-1",
@@ -1795,7 +2080,7 @@
        "gateway_id": "",
        "ipv6_cidr_block": "",
        "local_gateway_id": "",
-       "nat_gateway_id": "nat-53ff3cdedc136050f",
+       "nat_gateway_id": "nat-b9c1d96a1697cf557",
        "network_interface_id": "",
        "odb_network_arn": "",
        "transit_gateway_id": "",
@@ -1808,11 +2093,11 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "before_identity": {
      "account_id": "",
-     "id": "rtb-97122aaccffd900d8",
+     "id": "rtb-f9e274e15c08ed8db",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -1836,30 +2121,30 @@
     ],
     "after": {
      "gateway_id": "",
-     "id": "rtbassoc-fa7c9bac097571c8f",
+     "id": "rtbassoc-90fbbd427235c0cb0",
      "region": "eu-central-1",
-     "route_table_id": "rtb-97122aaccffd900d8",
-     "subnet_id": "subnet-b8e43a5590ed3019d",
+     "route_table_id": "rtb-f9e274e15c08ed8db",
+     "subnet_id": "subnet-665b5325c4a9776cd",
      "timeouts": null
     },
     "after_identity": {
      "account_id": "",
-     "id": "rtbassoc-fa7c9bac097571c8f",
+     "id": "rtbassoc-90fbbd427235c0cb0",
      "region": "eu-central-1"
     },
     "after_sensitive": {},
     "after_unknown": {},
     "before": {
      "gateway_id": "",
-     "id": "rtbassoc-fa7c9bac097571c8f",
+     "id": "rtbassoc-90fbbd427235c0cb0",
      "region": "eu-central-1",
-     "route_table_id": "rtb-97122aaccffd900d8",
-     "subnet_id": "subnet-b8e43a5590ed3019d",
+     "route_table_id": "rtb-f9e274e15c08ed8db",
+     "subnet_id": "subnet-665b5325c4a9776cd",
      "timeouts": null
     },
     "before_identity": {
      "account_id": "",
-     "id": "rtbassoc-fa7c9bac097571c8f",
+     "id": "rtbassoc-90fbbd427235c0cb0",
      "region": "eu-central-1"
     },
     "before_sensitive": {}
@@ -1878,7 +2163,7 @@
     "after": {
      "gateway_id": null,
      "region": "eu-central-1",
-     "route_table_id": "rtb-97122aaccffd900d8",
+     "route_table_id": "rtb-f9e274e15c08ed8db",
      "timeouts": null
     },
     "after_identity": {
@@ -1906,10 +2191,10 @@
      "no-op"
     ],
     "after": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:security-group/sg-ca81e8937ab1245aa",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:security-group/sg-276809860db188d1d",
      "description": "Managed by Terraform",
      "egress": [],
-     "id": "sg-ca81e8937ab1245aa",
+     "id": "sg-276809860db188d1d",
      "ingress": [],
      "name": "app",
      "name_prefix": "",
@@ -1921,11 +2206,11 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "after_identity": {
      "account_id": "",
-     "id": "sg-ca81e8937ab1245aa",
+     "id": "sg-276809860db188d1d",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -1935,10 +2220,10 @@
     },
     "after_unknown": {},
     "before": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:security-group/sg-ca81e8937ab1245aa",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:security-group/sg-276809860db188d1d",
      "description": "Managed by Terraform",
      "egress": [],
-     "id": "sg-ca81e8937ab1245aa",
+     "id": "sg-276809860db188d1d",
      "ingress": [],
      "name": "app",
      "name_prefix": "",
@@ -1950,11 +2235,11 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "before_identity": {
      "account_id": "",
-     "id": "sg-ca81e8937ab1245aa",
+     "id": "sg-276809860db188d1d",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -1975,7 +2260,7 @@
      "no-op"
     ],
     "after": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-b8e43a5590ed3019d",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-665b5325c4a9776cd",
      "assign_ipv6_address_on_creation": false,
      "availability_zone": "eu-central-1a",
      "availability_zone_id": "euc1-az1",
@@ -1985,7 +2270,7 @@
      "enable_lni_at_device_index": 0,
      "enable_resource_name_dns_a_record_on_launch": false,
      "enable_resource_name_dns_aaaa_record_on_launch": false,
-     "id": "subnet-b8e43a5590ed3019d",
+     "id": "subnet-665b5325c4a9776cd",
      "ipv4_ipam_pool_id": null,
      "ipv4_netmask_length": null,
      "ipv6_cidr_block": "",
@@ -2005,11 +2290,11 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "after_identity": {
      "account_id": "",
-     "id": "subnet-b8e43a5590ed3019d",
+     "id": "subnet-665b5325c4a9776cd",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -2017,7 +2302,7 @@
     },
     "after_unknown": {},
     "before": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-b8e43a5590ed3019d",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-665b5325c4a9776cd",
      "assign_ipv6_address_on_creation": false,
      "availability_zone": "eu-central-1a",
      "availability_zone_id": "euc1-az1",
@@ -2027,7 +2312,7 @@
      "enable_lni_at_device_index": 0,
      "enable_resource_name_dns_a_record_on_launch": false,
      "enable_resource_name_dns_aaaa_record_on_launch": false,
-     "id": "subnet-b8e43a5590ed3019d",
+     "id": "subnet-665b5325c4a9776cd",
      "ipv4_ipam_pool_id": null,
      "ipv4_netmask_length": null,
      "ipv6_cidr_block": "",
@@ -2047,11 +2332,11 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "before_identity": {
      "account_id": "",
-     "id": "subnet-b8e43a5590ed3019d",
+     "id": "subnet-665b5325c4a9776cd",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -2092,7 +2377,7 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "after_identity": {
      "account_id": null,
@@ -2128,7 +2413,7 @@
      "no-op"
     ],
     "after": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-2509b91b0975bd142",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-17e087caf4228acad",
      "assign_ipv6_address_on_creation": false,
      "availability_zone": "eu-central-1a",
      "availability_zone_id": "euc1-az1",
@@ -2138,7 +2423,7 @@
      "enable_lni_at_device_index": 0,
      "enable_resource_name_dns_a_record_on_launch": false,
      "enable_resource_name_dns_aaaa_record_on_launch": false,
-     "id": "subnet-2509b91b0975bd142",
+     "id": "subnet-17e087caf4228acad",
      "ipv4_ipam_pool_id": null,
      "ipv4_netmask_length": null,
      "ipv6_cidr_block": "",
@@ -2158,11 +2443,11 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "after_identity": {
      "account_id": "",
-     "id": "subnet-2509b91b0975bd142",
+     "id": "subnet-17e087caf4228acad",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -2170,7 +2455,7 @@
     },
     "after_unknown": {},
     "before": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-2509b91b0975bd142",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:subnet/subnet-17e087caf4228acad",
      "assign_ipv6_address_on_creation": false,
      "availability_zone": "eu-central-1a",
      "availability_zone_id": "euc1-az1",
@@ -2180,7 +2465,7 @@
      "enable_lni_at_device_index": 0,
      "enable_resource_name_dns_a_record_on_launch": false,
      "enable_resource_name_dns_aaaa_record_on_launch": false,
-     "id": "subnet-2509b91b0975bd142",
+     "id": "subnet-17e087caf4228acad",
      "ipv4_ipam_pool_id": null,
      "ipv4_netmask_length": null,
      "ipv6_cidr_block": "",
@@ -2200,11 +2485,11 @@
       "CostCenter": "demo"
      },
      "timeouts": null,
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "before_identity": {
      "account_id": "",
-     "id": "subnet-2509b91b0975bd142",
+     "id": "subnet-17e087caf4228acad",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -2223,17 +2508,17 @@
      "no-op"
     ],
     "after": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc/vpc-bc7ec8a112305f10e",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc/vpc-365e925b8c1d1c0e6",
      "assign_generated_ipv6_cidr_block": false,
      "cidr_block": "10.0.0.0/16",
-     "default_network_acl_id": "acl-0588176aaadb62f3c",
-     "default_route_table_id": "rtb-1670ba3a605914fb0",
-     "default_security_group_id": "sg-fd3ebf45415169903",
+     "default_network_acl_id": "acl-a98a9b1bf356a0c8a",
+     "default_route_table_id": "rtb-49bc9f5a3ad5d1573",
+     "default_security_group_id": "sg-a818ef941b4d30b22",
      "dhcp_options_id": "default",
      "enable_dns_hostnames": false,
      "enable_dns_support": true,
      "enable_network_address_usage_metrics": false,
-     "id": "vpc-bc7ec8a112305f10e",
+     "id": "vpc-365e925b8c1d1c0e6",
      "instance_tenancy": "default",
      "ipv4_ipam_pool_id": null,
      "ipv4_netmask_length": null,
@@ -2242,7 +2527,7 @@
      "ipv6_cidr_block_network_border_group": "",
      "ipv6_ipam_pool_id": "",
      "ipv6_netmask_length": 0,
-     "main_route_table_id": "rtb-1670ba3a605914fb0",
+     "main_route_table_id": "rtb-49bc9f5a3ad5d1573",
      "network_firewall_association": [],
      "owner_id": "123456789012",
      "region": "eu-central-1",
@@ -2253,7 +2538,7 @@
     },
     "after_identity": {
      "account_id": "",
-     "id": "vpc-bc7ec8a112305f10e",
+     "id": "vpc-365e925b8c1d1c0e6",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -2262,17 +2547,17 @@
     },
     "after_unknown": {},
     "before": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc/vpc-bc7ec8a112305f10e",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc/vpc-365e925b8c1d1c0e6",
      "assign_generated_ipv6_cidr_block": false,
      "cidr_block": "10.0.0.0/16",
-     "default_network_acl_id": "acl-0588176aaadb62f3c",
-     "default_route_table_id": "rtb-1670ba3a605914fb0",
-     "default_security_group_id": "sg-fd3ebf45415169903",
+     "default_network_acl_id": "acl-a98a9b1bf356a0c8a",
+     "default_route_table_id": "rtb-49bc9f5a3ad5d1573",
+     "default_security_group_id": "sg-a818ef941b4d30b22",
      "dhcp_options_id": "default",
      "enable_dns_hostnames": false,
      "enable_dns_support": true,
      "enable_network_address_usage_metrics": false,
-     "id": "vpc-bc7ec8a112305f10e",
+     "id": "vpc-365e925b8c1d1c0e6",
      "instance_tenancy": "default",
      "ipv4_ipam_pool_id": null,
      "ipv4_netmask_length": null,
@@ -2281,7 +2566,7 @@
      "ipv6_cidr_block_network_border_group": "",
      "ipv6_ipam_pool_id": "",
      "ipv6_netmask_length": 0,
-     "main_route_table_id": "rtb-1670ba3a605914fb0",
+     "main_route_table_id": "rtb-49bc9f5a3ad5d1573",
      "network_firewall_association": [],
      "owner_id": "123456789012",
      "region": "eu-central-1",
@@ -2292,7 +2577,7 @@
     },
     "before_identity": {
      "account_id": "",
-     "id": "vpc-bc7ec8a112305f10e",
+     "id": "vpc-365e925b8c1d1c0e6",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -2312,23 +2597,23 @@
      "no-op"
     ],
     "after": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-8a12b7e985189ec71",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-a31197e73ca2ccdf7",
      "auto_accept": null,
      "cidr_blocks": [],
      "dns_entry": [],
      "dns_options": [],
-     "id": "vpce-8a12b7e985189ec71",
+     "id": "vpce-a31197e73ca2ccdf7",
      "ip_address_type": "",
      "network_interface_ids": [],
      "owner_id": "123456789012",
      "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"*\"}],\"Version\":\"2008-10-17\"}",
-     "prefix_list_id": "pl-50edc84f627293f93",
+     "prefix_list_id": "pl-e15758e367c617756",
      "private_dns_enabled": false,
      "region": "eu-central-1",
      "requester_managed": false,
      "resource_configuration_arn": "",
      "route_table_ids": [
-      "rtb-97122aaccffd900d8"
+      "rtb-f9e274e15c08ed8db"
      ],
      "security_group_ids": [],
      "service_name": "com.amazonaws.eu-central-1.dynamodb",
@@ -2343,11 +2628,11 @@
      },
      "timeouts": null,
      "vpc_endpoint_type": "Gateway",
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "after_identity": {
      "account_id": "",
-     "id": "vpce-8a12b7e985189ec71",
+     "id": "vpce-a31197e73ca2ccdf7",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -2365,23 +2650,23 @@
     },
     "after_unknown": {},
     "before": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-8a12b7e985189ec71",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-a31197e73ca2ccdf7",
      "auto_accept": null,
      "cidr_blocks": [],
      "dns_entry": [],
      "dns_options": [],
-     "id": "vpce-8a12b7e985189ec71",
+     "id": "vpce-a31197e73ca2ccdf7",
      "ip_address_type": "",
      "network_interface_ids": [],
      "owner_id": "123456789012",
      "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"*\"}],\"Version\":\"2008-10-17\"}",
-     "prefix_list_id": "pl-50edc84f627293f93",
+     "prefix_list_id": "pl-e15758e367c617756",
      "private_dns_enabled": false,
      "region": "eu-central-1",
      "requester_managed": false,
      "resource_configuration_arn": "",
      "route_table_ids": [
-      "rtb-97122aaccffd900d8"
+      "rtb-f9e274e15c08ed8db"
      ],
      "security_group_ids": [],
      "service_name": "com.amazonaws.eu-central-1.dynamodb",
@@ -2396,11 +2681,11 @@
      },
      "timeouts": null,
      "vpc_endpoint_type": "Gateway",
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "before_identity": {
      "account_id": "",
-     "id": "vpce-8a12b7e985189ec71",
+     "id": "vpce-a31197e73ca2ccdf7",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -2429,23 +2714,23 @@
      "no-op"
     ],
     "after": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-a16cdb71205e31e30",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-bb45ae849b63ab27b",
      "auto_accept": null,
      "cidr_blocks": [],
      "dns_entry": [],
      "dns_options": [],
-     "id": "vpce-a16cdb71205e31e30",
+     "id": "vpce-bb45ae849b63ab27b",
      "ip_address_type": "",
      "network_interface_ids": [],
      "owner_id": "123456789012",
      "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"*\"}],\"Version\":\"2008-10-17\"}",
-     "prefix_list_id": "pl-df9dd01c6f644622f",
+     "prefix_list_id": "pl-6c4611647f2a319bb",
      "private_dns_enabled": false,
      "region": "eu-central-1",
      "requester_managed": false,
      "resource_configuration_arn": "",
      "route_table_ids": [
-      "rtb-97122aaccffd900d8"
+      "rtb-f9e274e15c08ed8db"
      ],
      "security_group_ids": [],
      "service_name": "com.amazonaws.eu-central-1.s3",
@@ -2460,11 +2745,11 @@
      },
      "timeouts": null,
      "vpc_endpoint_type": "Gateway",
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "after_identity": {
      "account_id": "",
-     "id": "vpce-a16cdb71205e31e30",
+     "id": "vpce-bb45ae849b63ab27b",
      "region": "eu-central-1"
     },
     "after_sensitive": {
@@ -2482,23 +2767,23 @@
     },
     "after_unknown": {},
     "before": {
-     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-a16cdb71205e31e30",
+     "arn": "arn:aws:ec2:eu-central-1:123456789012:vpc-endpoint/vpce-bb45ae849b63ab27b",
      "auto_accept": null,
      "cidr_blocks": [],
      "dns_entry": [],
      "dns_options": [],
-     "id": "vpce-a16cdb71205e31e30",
+     "id": "vpce-bb45ae849b63ab27b",
      "ip_address_type": "",
      "network_interface_ids": [],
      "owner_id": "123456789012",
      "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"*\"}],\"Version\":\"2008-10-17\"}",
-     "prefix_list_id": "pl-df9dd01c6f644622f",
+     "prefix_list_id": "pl-6c4611647f2a319bb",
      "private_dns_enabled": false,
      "region": "eu-central-1",
      "requester_managed": false,
      "resource_configuration_arn": "",
      "route_table_ids": [
-      "rtb-97122aaccffd900d8"
+      "rtb-f9e274e15c08ed8db"
      ],
      "security_group_ids": [],
      "service_name": "com.amazonaws.eu-central-1.s3",
@@ -2513,11 +2798,11 @@
      },
      "timeouts": null,
      "vpc_endpoint_type": "Gateway",
-     "vpc_id": "vpc-bc7ec8a112305f10e"
+     "vpc_id": "vpc-365e925b8c1d1c0e6"
     },
     "before_identity": {
      "account_id": "",
-     "id": "vpce-a16cdb71205e31e30",
+     "id": "vpce-bb45ae849b63ab27b",
      "region": "eu-central-1"
     },
     "before_sensitive": {
@@ -2554,7 +2839,7 @@
      "prefix_list_id": null,
      "referenced_security_group_id": null,
      "region": "eu-central-1",
-     "security_group_id": "sg-ca81e8937ab1245aa",
+     "security_group_id": "sg-276809860db188d1d",
      "tags": null,
      "tags_all": {
       "CostCenter": "demo"
