@@ -53,3 +53,21 @@ def test_no_dashes_in_texts() -> None:
     for file in (*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("site/*.html")):
         text = file.read_text(encoding="utf-8")
         assert not re.search("[\u2013\u2014]", text), file.name
+
+
+def test_release_workflow_uses_this_version() -> None:
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert f"uses: tunahanarslan/planfare@v{version}\n" in workflow
+    for page in ("index.html", "tr.html"):
+        assert f"tunahanarslan/planfare@v{version}\n" in (ROOT / "site" / page).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("page", ["index.html", "tr.html"])
+def test_site_numbers(page: str) -> None:
+    text = (ROOT / "site" / page).read_text(encoding="utf-8")
+    table = load_table()
+    assert f"<li>{len(table.rows)} " in text
+    assert str(table.checked) in text
+    assert all(region in text for region in table.regions)
+    assert re.findall(r'<th scope="row">(PF\d+)</th>', text) == list(BY_ID)

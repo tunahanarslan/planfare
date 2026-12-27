@@ -1,0 +1,24 @@
+# Uses the action the way another repository does, from its tag.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  use-the-tag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - id: planfare
+        uses: tunahanarslan/planfare@v0.1.0
+        with:
+          plan: tests/plans/cost-change.json
+      - run: test "$PASSED $CHANGE" = "true -1.65"
+        env:
+          PASSED: ${{ steps.planfare.outputs.passed }}
+          CHANGE: ${{ steps.planfare.outputs.monthly-change }}

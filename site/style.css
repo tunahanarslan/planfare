@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light;
+  --ink: #16212b;
+  --soft: #4d5a64;
+  --paper: #f2f5f4;
+  --line: #cdd6d4;
+  --ticket: #ffd447;
+  --ticket-line: #a97f00;
+  --stop: #a3201a;
+  --less: #0a6245;
+  --sign: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --code: "Cascadia Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--text);
+}
+
+a { color: inherit; text-underline-offset: 0.2em; }
+a:focus-visible, pre:focus-visible, .scroll:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+code { font-family: var(--code); font-size: 0.9em; overflow-wrap: anywhere; }
+
+.skip { position: absolute; left: -99rem; }
+.skip:focus { left: 1rem; top: 1rem; background: #fff; padding: 0.5rem 1rem; }
+
+header, main, footer { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+
+header { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: baseline; padding-top: 1.5rem; }
+header strong { font: 700 1.5rem/1 var(--sign); margin-right: auto; }
+
+h1, h2 { font-family: var(--sign); font-weight: 700; line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5.2vw, 3.5rem); }
+h2 { font-size: 1.75rem; }
+
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: center; padding: 4rem 0 4.5rem; }
+.hero p { max-width: 34rem; margin: 1.25rem 0 0; }
+.links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; }
+.button { background: var(--ink); color: #fff; padding: 0.7rem 1.1rem; border-radius: 4px; text-decoration: none; }
+.button:hover { background: #2c3c49; }
+
+/* The ticket: the real comment of the example pull request. */
+.ticket { background: var(--ticket); border-radius: 10px; margin: 0; position: relative; }
+.ticket > div { padding: 1.4rem 1.6rem; }
+.ticket table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.ticket th { text-align: left; font-weight: 400; padding: 0.35rem 0; }
+.ticket th small { display: block; font-size: 0.82rem; }
+.ticket td { text-align: right; white-space: nowrap; vertical-align: top; padding: 0.35rem 0; font-variant-numeric: tabular-nums; }
+.ticket tfoot th, .ticket tfoot td { border-top: 2px solid var(--ink); font: 700 1.6rem/1.2 var(--sign); padding-top: 0.7rem; }
+.stub { border-top: 2px dashed var(--ticket-line); position: relative; }
+.stub::before, .stub::after {
+  content: ""; position: absolute; top: -0.7rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--paper);
+}
+.stub::before { left: -0.7rem; }
+.stub::after { right: -0.7rem; }
+.stub b { color: var(--stop); }
+.stub p { margin: 0.25rem 0 0; font-size: 0.95rem; }
+figure { margin: 0; }
+figcaption { font-size: 0.9rem; color: var(--soft); margin-top: 0.75rem; }
+
+section { border-top: 1px solid var(--line); padding: 3rem 0; }
+.two { display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem 3rem; }
+.two > * { min-width: 0; }
+.two p:first-child, .two ul:first-child { margin-top: 0; }
+
+.scroll { overflow-x: auto; }
+.rules { width: 100%; border-collapse: collapse; }
+.rules th, .rules td { text-align: left; vertical-align: top; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--line); }
+.rules thead th { font-weight: 600; font-size: 0.9rem; color: var(--soft); }
+.rules tbody th { font: 400 0.95rem/1.7 var(--code); white-space: nowrap; }
+
+pre { background: var(--ink); color: #e9efee; padding: 1.25rem; border-radius: 6px; overflow-x: auto; margin: 0 0 1rem; font: 0.9rem/1.6 var(--code); }
+li { margin-bottom: 0.4rem; }
+footer { border-top: 1px solid var(--line); padding-top: 1.5rem; padding-bottom: 3rem; color: var(--soft); font-size: 0.95rem; }
+
+@media (max-width: 52rem) {
+  .hero, .two { grid-template-columns: 1fr; }
+  .hero { padding: 2.5rem 0 3rem; gap: 2rem; }
+}

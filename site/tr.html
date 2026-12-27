@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>planfare: Terraform değişikliğinin AWS maliyeti ve ağ hataları</title>
+  <meta name="description" content="planfare Terraform planını okur, aylık maliyet farkını ve ağ hatalarını pull request'e yazar. Plan CI'dan çıkmaz.">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">İçeriğe geç</a>
+<header>
+  <strong>planfare</strong>
+  <a href="https://github.com/tunahanarslan/planfare">GitHub</a>
+  <a href="https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md">Kurallar</a>
+  <a href="index.html" lang="en">English</a>
+</header>
+<main id="main">
+  <div class="hero">
+    <div>
+      <h1>Terraform değişikliğinin fiyatını birleştirmeden önce gör</h1>
+      <p>planfare bir GitHub Action. Planı okur ve tek bir yorum yazar: değişiklik AWS'de ayda ne kadar tutar, içinde hangi ağ hataları var.</p>
+      <p>Plan CI'dan çıkmaz. Hesap ve anahtar gerekmez, fiyat tablosu depodaki bir dosyadır.</p>
+      <p class="links">
+        <a class="button" href="https://github.com/tunahanarslan/planfare/pull/1">Örnek pull request'i aç</a>
+        <a href="#install">Kendi akışına ekle</a>
+      </p>
+    </div>
+    <figure>
+      <div class="ticket">
+        <div>
+          <table>
+            <tbody>
+              <tr><th scope="row"><code>aws_instance.web</code><small>yeni, t3.medium ve 30 GB gp3 disk</small></th><td>+$37.90</td></tr>
+              <tr><th scope="row"><code>aws_ebs_volume.data</code><small>100 GB gp2 disk, gp3 oldu</small></th><td>-$2.38</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">Ayda</th><td>+$35.52</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="stub">
+          <b>Kontrol geçmedi</b>
+          <p>PF005: <code>aws_vpc_security_group_ingress_rule.ssh</code> 22 numaralı portu (SSH) herkese açıyor.</p>
+        </div>
+      </div>
+      <figcaption>Örnek pull request'teki ilk yorumdan. Sonraki commit SSH'ı kapattı ve kontrol geçti.</figcaption>
+    </figure>
+  </div>
+
+  <section class="two">
+    <h2>Hata, fiyatıyla birlikte</h2>
+    <div>
+      <p>Her bulgu neyin yanlış olduğunu, ne kadar tuttuğunu ve nasıl düzeleceğini söyler. Raporlar İngilizcedir. Aynı pull request'ten bir bulgunun Türkçesi:</p>
+      <p><code>aws_nat_gateway.main</code> eu-central-1a'da duruyor, ama eu-central-1b'deki <code>aws_subnet.private_b</code> onu kullanıyor. Zone'lar arası trafik her iki tarafta GB başına 0,01 dolar, yani ayda 1.000 GB 20 dolar ekler. eu-central-1a çökerse o subnet de internetsiz kalır.</p>
+      <p>Yalnız değişikliğin getirdiği hata onu durdurur. Eskiden kalanlar ayrı listelenir.</p>
+    </div>
+  </section>
+
+  <section class="two">
+    <h2>On ağ kuralı</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="On ağ kuralı">
+      <table class="rules">
+        <thead><tr><th scope="col">Kural</th><th scope="col">Bulduğu</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PF001</th><td>Ücretli NAT gateway üstünden giden S3 ya da DynamoDB trafiği</td></tr>
+          <tr><th scope="row">PF002</th><td>Başka bir zone'daki NAT gateway'i kullanan subnet</td></tr>
+          <tr><th scope="row">PF003</th><td>Peering ya da transit gateway'de çakışan adres aralıkları</td></tr>
+          <tr><th scope="row">PF004</th><td>İnternet gateway'e yolu olan private subnet</td></tr>
+          <tr><th scope="row">PF005</th><td>İnternete açık SSH, uzak masaüstü ya da veritabanı portu</td></tr>
+          <tr><th scope="row">PF006</th><td>Hiçbir şeyi süzmeyen network ACL</td></tr>
+          <tr><th scope="row">PF007</th><td>Adresi neredeyse bitmiş subnet</td></tr>
+          <tr><th scope="row">PF008</th><td>Maliyet etiketi olmayan ücretli kaynak</td></tr>
+          <tr><th scope="row">PF009</th><td>Yolu (route) olmayan peering ya da transit gateway bağlantısı</td></tr>
+          <tr><th scope="row">PF010</th><td>Hiçbir şeyin kullanmadığı public IPv4 adresi</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="two" id="install">
+    <h2>Kendi akışına ekle</h2>
+    <div>
+      <p>Kendi plan adımından sonra koy. Sonraki push aynı yorumu günceller.</p>
+<pre tabindex="0"><code>permissions:
+  contents: read
+  pull-requests: write
+
+steps:
+  - run: |
+      terraform plan -out=plan.tfplan
+      terraform show -json plan.tfplan &gt; plan.json
+  - uses: tunahanarslan/planfare@v0.1.0
+    with:
+      plan: plan.json</code></pre>
+      <p><code>planfare.toml</code> içinde <code>max_monthly_increase = 50</code> yazarsan, ayda 50 dolardan fazla ekleyen değişiklikte kontrol kırmızı olur. İstisna için gerekçe ve bitiş tarihi zorunludur, o günden sonra istisna geçersizdir.</p>
+    </div>
+  </section>
+
+  <section class="two">
+    <h2>Yapmadıkları</h2>
+    <ul>
+      <li>Yalnız AWS ve üç bölge: us-east-1, eu-central-1 ve eu-west-1.</li>
+      <li>258 fiyat, 2026-12-27'de okundu. Fiyatı olmayan kaynak ayrıca yazılır, bedava sayılmaz.</li>
+      <li>Linux için kullandıkça öde fiyatları. İndirimler ve Savings Plans hesapta yok.</li>
+      <li>Plan trafiği bilmez. Miktarı kendin yazabilirsin.</li>
+      <li>Yalnız GitHub'da yorum yazar.</li>
+    </ul>
+  </section>
+</main>
+<footer>Tunahan Arslan'ın kişisel projesi. AWS ya da HashiCorp ile bağlantısı yok ve yapılırken AWS'ye hiçbir şey kurulmadı.</footer>
+</body>
+</html>

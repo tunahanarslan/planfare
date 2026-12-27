@@ -1,11 +1,18 @@
 # planfare
 
+[![ci](https://github.com/tunahanarslan/planfare/actions/workflows/ci.yml/badge.svg)](https://github.com/tunahanarslan/planfare/actions/workflows/ci.yml)
+
 planfare reads a Terraform plan and shows two things in code review: how the monthly AWS cost changes, and which
 network mistakes the change contains. The plan never leaves your CI. There is no account and no API key, and the
 price table is a file in this repository.
 
 This is a personal project. Nothing was deployed to AWS to build it. The example plans come from the real AWS
 provider with fake keys.
+
+![The comment of planfare on a pull request: a cost table, an open SSH port and a NAT gateway in another zone](docs/img/comment.png)
+
+This is the first comment on the [example pull request](https://github.com/tunahanarslan/planfare/pull/1). The next
+commit closed SSH, the check passed and the same comment was updated.
 
 ## Use it in a pull request
 
@@ -26,6 +33,10 @@ steps:
 
 planfare writes one comment and updates it on every push. A pull request from a fork has a read only token, so there
 the report goes to the job summary. The runner needs Python 3.11 or newer.
+
+To see the findings next to the changed lines too, write a SARIF file and upload it. The
+[demo workflow](.github/workflows/demo.yml) does this. The upload step prints a warning about fingerprints: planfare
+sets its own from the rule and the resource, so an alert stays the same when lines move.
 
 On your own computer: `uv run planfare plan.json`. The exit code is 0 when the check passes, 1 when it fails and 2
 when the input or the settings are wrong. `--sarif`, `--json` and `--markdown` write the result to a file.
@@ -104,4 +115,8 @@ uv run python tools/break_rules.py --all
 
 Every rule has a wrong and a correct Terraform example in `examples/rules`. The second command breaks the code in one
 place at a time and checks that a test fails: 406 of 420 changes were noticed, and the other 14 cannot change a result.
-The tool lists the reason for each of them.
+The tool lists the reason for each of them. In CI the stored plans are also made again with the real AWS provider and
+compared. Two of them start from resources with random ids, so there only the answer of planfare is compared.
+
+`tools/measure.py` runs the command 5 times with every output written. On a Windows computer with Python 3.13 the
+median was 0.38 s for one VPC (24 resources) and 0.65 s for 60 of them (1,381 resources).

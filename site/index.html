@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>planfare: AWS cost and network mistakes in a Terraform pull request</title>
+  <meta name="description" content="planfare reads a Terraform plan and writes the monthly cost change and the network mistakes into the pull request. The plan never leaves your CI.">
+  <link rel="alternate" hreflang="tr" href="tr.html">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header>
+  <strong>planfare</strong>
+  <a href="https://github.com/tunahanarslan/planfare">GitHub</a>
+  <a href="https://github.com/tunahanarslan/planfare/blob/main/docs/rules.md">Rules</a>
+  <a href="tr.html" lang="tr">Türkçe</a>
+</header>
+<main id="main">
+  <div class="hero">
+    <div>
+      <h1>Read the price of a Terraform change before you merge it</h1>
+      <p>planfare is a GitHub Action. It reads the plan and writes one comment: what the change costs a month on AWS, and which network mistakes it contains.</p>
+      <p>The plan never leaves your CI. There is no account and no key, and the price table is a file in the repository.</p>
+      <p class="links">
+        <a class="button" href="https://github.com/tunahanarslan/planfare/pull/1">Open the example pull request</a>
+        <a href="#install">Add it to a workflow</a>
+      </p>
+    </div>
+    <figure>
+      <div class="ticket">
+        <div>
+          <table>
+            <tbody>
+              <tr><th scope="row"><code>aws_instance.web</code><small>new, t3.medium and 30 GB gp3 disk</small></th><td>+$37.90</td></tr>
+              <tr><th scope="row"><code>aws_ebs_volume.data</code><small>100 GB gp2 disk to gp3</small></th><td>-$2.38</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">A month</th><td>+$35.52</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="stub">
+          <b>The check failed</b>
+          <p>PF005: <code>aws_vpc_security_group_ingress_rule.ssh</code> opens port 22 (SSH) to everyone.</p>
+        </div>
+      </div>
+      <figcaption>From the first comment on the example pull request. The next commit closed SSH and the check passed.</figcaption>
+    </figure>
+  </div>
+
+  <section class="two">
+    <h2>A mistake with its price</h2>
+    <div>
+      <p>A finding says what is wrong, what it costs and how to fix it. This one is from the same pull request:</p>
+      <p><code>aws_nat_gateway.main</code> is in eu-central-1a, but <code>aws_subnet.private_b</code> in eu-central-1b uses it. Traffic between zones costs $0.01 per GB on each side, so 1,000 GB a month adds $20.00. When eu-central-1a fails, that subnet loses the internet too.</p>
+      <p>Only a mistake that the change adds can stop it. Older ones are listed separately.</p>
+    </div>
+  </section>
+
+  <section class="two">
+    <h2>Ten network rules</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Ten network rules">
+      <table class="rules">
+        <thead><tr><th scope="col">Rule</th><th scope="col">Finds</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">PF001</th><td>S3 or DynamoDB traffic that goes through a paid NAT gateway</td></tr>
+          <tr><th scope="row">PF002</th><td>A subnet that uses a NAT gateway in another zone</td></tr>
+          <tr><th scope="row">PF003</th><td>Overlapping ranges in a peering or a transit gateway</td></tr>
+          <tr><th scope="row">PF004</th><td>A private subnet with a route to the internet gateway</td></tr>
+          <tr><th scope="row">PF005</th><td>SSH, remote desktop or a database port open to the internet</td></tr>
+          <tr><th scope="row">PF006</th><td>A network ACL that filters nothing</td></tr>
+          <tr><th scope="row">PF007</th><td>A subnet with almost no addresses left</td></tr>
+          <tr><th scope="row">PF008</th><td>Paid resources without a cost tag</td></tr>
+          <tr><th scope="row">PF009</th><td>A peering or a transit gateway attachment without a route</td></tr>
+          <tr><th scope="row">PF010</th><td>A public IPv4 address that nothing uses</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="two" id="install">
+    <h2>Add it to a workflow</h2>
+    <div>
+      <p>Put it after your own plan step. The next push updates the same comment.</p>
+<pre tabindex="0"><code>permissions:
+  contents: read
+  pull-requests: write
+
+steps:
+  - run: |
+      terraform plan -out=plan.tfplan
+      terraform show -json plan.tfplan &gt; plan.json
+  - uses: tunahanarslan/planfare@v0.1.0
+    with:
+      plan: plan.json</code></pre>
+      <p>With <code>max_monthly_increase = 50</code> in <code>planfare.toml</code> the check turns red when a change adds more than $50 a month. An exception needs a reason and an end date, and it stops working after that day.</p>
+    </div>
+  </section>
+
+  <section class="two">
+    <h2>What it does not do</h2>
+    <ul>
+      <li>AWS only, in three regions: us-east-1, eu-central-1 and eu-west-1.</li>
+      <li>258 prices, read on 2026-12-27. A resource without a price is listed as such and never counts as free.</li>
+      <li>On demand prices for Linux. Discounts and Savings Plans are not included.</li>
+      <li>A plan does not know the traffic. You can write the amount yourself.</li>
+      <li>It comments on GitHub only.</li>
+    </ul>
+  </section>
+</main>
+<footer>A personal project by Tunahan Arslan. It has no connection to AWS or HashiCorp, and nothing was deployed to AWS to build it.</footer>
+</body>
+</html>
