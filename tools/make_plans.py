@@ -1,0 +1,201 @@
+"""Makes tests/plans/*.json from examples/ with the real AWS provider and no AWS account.
+
+    uv run --group plans python tools/make_plans.py              # every example whose files changed
+    uv run --group plans python tools/make_plans.py --all        # every example
+    uv run --group plans python tools/make_plans.py PF001/bad    # one example
+    uv run --group plans python tools/make_plans.py --all --check  # compare with the stored plans
+
+One provider process serves every plan, so its start cost is paid once. Its API address points at moto, an AWS
+simulator on this computer. Nothing can reach AWS. An example with a before/ folder is applied to moto first,
+so the plan is a change to resources that already have ids.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = ROOT / "examples"
+PLANS = ROOT / "tests" / "plans"
+WORK = ROOT / "work" / "plans"
+PROVIDER = "registry.terraform.io/hashicorp/aws"
+
+
+def cases() -> dict[str, Path]:
+    found = {f"{d.parent.name}/{d.name}": d for d in sorted(EXAMPLES.glob("rules/*/*")) if d.is_dir()}
+    found |= {"cost/create": EXAMPLES / "cost" / "create", "cost/change": EXAMPLES / "cost" / "change"}
+    found |= {"existing": EXAMPLES / "existing", "vpc-module": EXAMPLES / "vpc-module"}
+    return found
+
+
+def plan_file(name: str) -> Path:
+    return PLANS / f"{name.replace('/', '-')}.json"
+
+
+def digest(source: Path) -> str:
+    """The files a plan depends on. Stored next to the plan to see when it is out of date."""
+    files = [EXAMPLES / "provider.tf", *sorted(source.rglob("*.tf"))]
+    text = "".join(f"{f.relative_to(EXAMPLES).as_posix()}\n{f.read_text(encoding='utf-8')}" for f in files)
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def terraform(folder: Path, env: dict[str, str], *args: str) -> str:
+    command = ["terraform", f"-chdir={folder}", *args]
+    result = subprocess.run(command, env=env, capture_output=True, text=True, encoding="utf-8")
+    if result.returncode != 0:
+        raise SystemExit(f"{' '.join(command)}\n{result.stdout}\n{result.stderr}")
+    return result.stdout
+
+
+def free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port: int = probe.getsockname()[1]
+        return port
+
+
+def start_moto(env: dict[str, str]) -> tuple[subprocess.Popen[bytes], str]:
+    port = free_port()
+    url = f"http://127.0.0.1:{port}"
+    command = [sys.executable, "-m", "moto.server", "-H", "127.0.0.1", "-p", str(port)]
+    log = (WORK / "moto.log").open("wb")
+    process = subprocess.Popen(command, env=env, stdout=log, stderr=log)
+    for _ in range(120):
+        try:
+            urllib.request.urlopen(f"{url}/moto-api/", timeout=1).close()
+            return process, url
+        except OSError:
+            time.sleep(0.25)
+    process.kill()
+    raise SystemExit("moto did not start, see work/plans/moto.log")
+
+
+def start_provider(env: dict[str, str]) -> tuple[subprocess.Popen[bytes], str]:
+    base = WORK / "provider"
+    base.mkdir(parents=True, exist_ok=True)
+    shutil.copy(EXAMPLES / "provider.tf", base)
+    terraform(base, env, "init", "-input=false", "-no-color")
+    binary = next((base / ".terraform" / "providers" / PROVIDER).glob("*/*/terraform-provider-aws*"))
+    log = WORK / "provider.log"
+    process = subprocess.Popen(
+        [str(binary), "-debug"], env=env, stdout=log.open("wb"), stderr=subprocess.STDOUT
+    )
+    for _ in range(120):
+        match = re.search(
+            r"TF_REATTACH_PROVIDERS='(\{.*\})'", log.read_text(encoding="utf-8", errors="replace")
+        )
+        if match:
+            return process, match[1]
+        time.sleep(0.25)
+    process.kill()
+    raise SystemExit("the provider did not start, see work/plans/provider.log")
+
+
+def copy_example(source: Path, folder: Path) -> None:
+    for old in folder.glob("*.tf"):
+        old.unlink()
+    folder.mkdir(parents=True, exist_ok=True)
+    text = "".join(f.read_text(encoding="utf-8") for f in source.glob("*.tf"))
+    if 'provider "aws"' not in text:
+        shutil.copy(EXAMPLES / "provider.tf", folder)
+    for file in source.glob("*.tf"):
+        shutil.copy(file, folder)
+
+
+def make(name: str, source: Path, env: dict[str, str]) -> dict[str, Any]:
+    folder = WORK / name.replace("/", "-")
+    for state in folder.glob("terraform.tfstate*"):
+        state.unlink()
+    existing = (source / "before").is_dir()
+    copy_example(source / "before" if existing else source, folder)
+    if existing or "module " in (folder / "main.tf").read_text(encoding="utf-8"):
+        terraform(folder, env, "init", "-input=false", "-no-color")
+    if existing:
+        terraform(folder, env, "apply", "-auto-approve", "-input=false", "-no-color")
+        copy_example(source / "after", folder)
+    terraform(folder, env, "plan", "-input=false", "-no-color", "-out=plan.tfplan")
+    plan: dict[str, Any] = json.loads(terraform(folder, env, "show", "-json", "plan.tfplan"))
+    # These two change on every run and say nothing about the infrastructure.
+    plan.pop("timestamp", None)
+    plan["planfare_example"] = {"name": name, "digest": digest(source)}
+    return plan
+
+
+def comparable(plan: dict[str, Any]) -> str:
+    """Ids from the simulator are random, so they are numbered in order of appearance."""
+    text = json.dumps(plan, sort_keys=True)
+    seen: dict[str, str] = {}
+    pattern = r"\b([a-z]+)-(?:[0-9a-f]{8,17})\b"
+    return re.sub(pattern, lambda m: seen.setdefault(m[0], f"{m[1]}-{len(seen)}"), text)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("names", nargs="*", help="for example PF001/bad")
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--check", action="store_true", help="compare with the stored plans, write nothing")
+    args = parser.parse_args()
+
+    chosen = {n: s for n, s in cases().items() if not args.names or n in args.names}
+    if not args.all and not args.names:
+        chosen = {n: s for n, s in chosen.items() if stored_digest(n) != digest(s)}
+    if not chosen:
+        print("every plan is up to date")
+        return 0
+
+    WORK.mkdir(parents=True, exist_ok=True)
+    PLANS.mkdir(parents=True, exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("AWS_", "TF_REATTACH"))}
+    env |= {"CHECKPOINT_DISABLE": "1", "AWS_EC2_METADATA_DISABLED": "true"}
+    started = time.monotonic()
+    moto, url = start_moto(env)
+    env["AWS_ENDPOINT_URL"] = url
+    different = []
+    try:
+        provider, attach = start_provider(env)
+        env["TF_REATTACH_PROVIDERS"] = attach
+        try:
+            for name, source in chosen.items():
+                begin = time.monotonic()
+                plan = make(name, source, env)
+                if args.check:
+                    stored = json.loads(plan_file(name).read_text(encoding="utf-8"))
+                    if comparable(stored) != comparable(plan):
+                        different.append(name)
+                else:
+                    text = json.dumps(plan, indent=1, sort_keys=True) + "\n"
+                    plan_file(name).write_text(text, encoding="utf-8", newline="\n")
+                changes = len(plan.get("resource_changes", []))
+                print(f"{name}: {changes} resources, {time.monotonic() - begin:.1f} s", flush=True)
+        finally:
+            provider.kill()
+    finally:
+        moto.kill()
+    print(f"{len(chosen)} plans in {time.monotonic() - started:.0f} s")
+    if different:
+        print(f"different from the stored plan: {', '.join(different)}")
+    return 1 if different else 0
+
+
+def stored_digest(name: str) -> str | None:
+    file = plan_file(name)
+    if not file.exists():
+        return None
+    digest_value: str = json.loads(file.read_text(encoding="utf-8"))["planfare_example"]["digest"]
+    return digest_value
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

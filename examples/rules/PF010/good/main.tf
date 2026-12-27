@@ -1,0 +1,40 @@
+# Three ways to use an address.
+resource "aws_vpc" "main" {
+  cidr_block = "10.0.0.0/16"
+}
+
+resource "aws_subnet" "public" {
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = "10.0.0.0/24"
+  availability_zone = "eu-central-1a"
+}
+
+resource "aws_instance" "web" {
+  count         = 2
+  ami           = "ami-00000000000000000"
+  instance_type = "t3.micro"
+  subnet_id     = aws_subnet.public.id
+}
+
+resource "aws_eip" "direct" {
+  domain   = "vpc"
+  instance = aws_instance.web[0].id
+}
+
+resource "aws_eip" "associated" {
+  domain = "vpc"
+}
+
+resource "aws_eip_association" "associated" {
+  allocation_id = aws_eip.associated.id
+  instance_id   = aws_instance.web[1].id
+}
+
+resource "aws_eip" "nat" {
+  domain = "vpc"
+}
+
+resource "aws_nat_gateway" "main" {
+  allocation_id = aws_eip.nat.id
+  subnet_id     = aws_subnet.public.id
+}

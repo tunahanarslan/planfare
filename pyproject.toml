@@ -1,0 +1,38 @@
+[project]
+name = "planfare"
+version = "0.1.0"
+description = "Reads a Terraform plan and shows the monthly AWS cost change and the network mistakes in it."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+
+[project.scripts]
+planfare = "planfare.cli:main"
+
+[dependency-groups]
+dev = ["hypothesis>=6.150", "mypy>=1.19", "pytest>=9.2", "pytest-xdist>=3.8", "ruff>=0.17"]
+# Only for tools/make_plans.py: a local AWS simulator that gives some examples an earlier state.
+plans = ["moto[ec2,elbv2,rds,server]>=5.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/planfare"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tools"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
