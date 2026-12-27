@@ -72,5 +72,37 @@ resource "aws_security_group" "shop" {
 resource "aws_ebs_volume" "data" {
   availability_zone = "eu-central-1a"
   size              = 100
-  type              = "gp2"
+  type              = "gp3"
+}
+
+resource "aws_subnet" "private_b" {
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = "10.20.2.0/24"
+  availability_zone = "eu-central-1b"
+}
+
+resource "aws_route_table_association" "private_b" {
+  subnet_id      = aws_subnet.private_b.id
+  route_table_id = aws_route_table.private.id
+}
+
+resource "aws_instance" "web" {
+  ami                    = "ami-0123456789abcdef0"
+  instance_type          = "t3.medium"
+  subnet_id              = aws_subnet.private_b.id
+  vpc_security_group_ids = [aws_security_group.shop.id]
+
+  root_block_device {
+    volume_type = "gp3"
+    volume_size = 30
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "ssh" {
+  security_group_id = aws_security_group.shop.id
+  description       = "SSH for the team"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 22
+  to_port           = 22
 }
