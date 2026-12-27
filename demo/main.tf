@@ -100,8 +100,8 @@ resource "aws_instance" "web" {
 
 resource "aws_vpc_security_group_ingress_rule" "ssh" {
   security_group_id = aws_security_group.shop.id
-  description       = "SSH for the team"
-  cidr_ipv4         = "0.0.0.0/0"
+  description       = "SSH from inside the network"
+  cidr_ipv4         = aws_vpc.main.cidr_block
   ip_protocol       = "tcp"
   from_port         = 22
   to_port           = 22
